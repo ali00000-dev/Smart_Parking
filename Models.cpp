@@ -63,6 +63,8 @@ void User::logout() { loggedIn = false; }
 string User::getUserId() const { return userId; }
 string User::getName() const { return name; }
 string User::getEmail() const { return email; }
+string User::getPasswordHash() const { return passwordHash; }
+void User::setPasswordHash(const string& hash) { passwordHash = hash; }
 bool User::isLoggedIn() const { return loggedIn; }
 bool User::isActive() const { return active; }
 void User::setActive(bool status) { active = status; }
@@ -231,6 +233,10 @@ string ParkingPermit::newId() {
     return id;
 }
 
+void ParkingPermit::setNextId(int value) {
+    nextId = (value > 0) ? value : 1;
+}
+
 ParkingPermit::ParkingPermit(const string& id, const string& linkedVehicleId,
                              const string& issued, const string& expires) {
     permitId = id;
@@ -265,9 +271,19 @@ bool ParkingPermit::isValid(const string& date) const {
 
 string ParkingPermit::getPermitId() const { return permitId; }
 string ParkingPermit::getVehicleId() const { return vehicleId; }
+string ParkingPermit::getIssueDate() const { return issueDate; }
+string ParkingPermit::getExpiryDate() const { return expiryDate; }
 string ParkingPermit::getSpaceId() const { return spaceId; }
 string ParkingPermit::getRevokeReason() const { return revokeReason; }
 PermitStatus ParkingPermit::getStatus() const { return status; }
+
+void ParkingPermit::restoreState(PermitStatus newStatus,
+                                 const string& assignedSpaceId,
+                                 const string& reason) {
+    status = newStatus;
+    spaceId = assignedSpaceId;
+    revokeReason = reason;
+}
 
 void ParkingPermit::assignSpace(const string& id) {
     if (id != "") {
@@ -324,6 +340,7 @@ string VisitorPass::getVisitorName() const { return visitorName; }
 string VisitorPass::getVehiclePlate() const { return vehiclePlate; }
 string VisitorPass::getValidUntil() const { return validUntil; }
 PassStatus VisitorPass::getStatus() const { return status; }
+void VisitorPass::setStatus(PassStatus newStatus) { status = newStatus; }
 
 int Violation::nextId = 1;
 
@@ -331,6 +348,10 @@ string Violation::newId() {
     string id = "VIO-" + to_string(nextId);
     nextId++;
     return id;
+}
+
+void Violation::setNextId(int value) {
+    nextId = (value > 0) ? value : 1;
 }
 
 Violation::Violation(const string& id, const string& linkedVehicleId,
@@ -351,6 +372,7 @@ Fine Violation::createFine(double amount) const {
 
 string Violation::getViolationId() const { return violationId; }
 string Violation::getVehicleId() const { return vehicleId; }
+string Violation::getDateTime() const { return dateTime; }
 string Violation::getReason() const { return reason; }
 ViolationStatus Violation::getStatus() const { return status; }
 
@@ -360,6 +382,10 @@ string Fine::newId() {
     string id = "FIN-" + to_string(nextId);
     nextId++;
     return id;
+}
+
+void Fine::setNextId(int value) {
+    nextId = (value > 0) ? value : 1;
 }
 
 Fine::Fine(const string& id, double fineAmount, const string& issued,
@@ -390,9 +416,16 @@ void Fine::waive(const string& reason) {
 
 string Fine::getFineId() const { return fineId; }
 double Fine::getAmount() const { return amount; }
+string Fine::getIssueDate() const { return issueDate; }
 FineStatus Fine::getStatus() const { return status; }
 string Fine::getVehicleId() const { return vehicleId; }
 string Fine::getViolationId() const { return violationId; }
+string Fine::getWaiveReason() const { return waiveReason; }
+
+void Fine::restoreState(FineStatus newStatus, const string& reason) {
+    status = newStatus;
+    waiveReason = reason;
+}
 
 Payment::Payment(const string& id, double paymentAmount, const string& date,
                  const string& paymentMethod, const string& linkedFineId) {
@@ -426,6 +459,8 @@ bool Payment::refund() {
 string Payment::getPaymentId() const { return paymentId; }
 string Payment::getFineId() const { return fineId; }
 double Payment::getAmount() const { return amount; }
+string Payment::getPaymentDate() const { return paymentDate; }
+string Payment::getMethod() const { return method; }
 PaymentStatus Payment::getStatus() const { return status; }
 
 string Payment::generateReceipt() const {
