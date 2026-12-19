@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CampusPark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#07070a; --surface:#0d0d11; --card:#121217; --card-2:#17171d;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --ink:#f5f5f6; --muted:#9c9ca7; --faint:#6b6b76;
+  --accent:#ff6a1f; --accent-2:#ff8a3d; --accent-ink:#1a0a02; --accent-soft:rgba(255,106,31,.14);
+  --ok:#3ecf8e; --ok-soft:rgba(62,207,142,.14);
+  --warn:#f5b84a; --warn-soft:rgba(245,184,74,.14);
+  --bad:#ff6b6b; --bad-soft:rgba(255,107,107,.14);
+  --info:#7aa8ff; --info-soft:rgba(122,168,255,.14);
+  --font:'Mulish',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));
+  padding:14px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(var(--bg),rgba(7,7,10,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;justify-content:space-between}
+.logo{font-weight:700;font-size:20px;letter-spacing:.02em;display:flex;align-items:baseline;gap:2px}
+.logo i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 12px var(--accent)}
+.links{display:flex;gap:6px;align-items:center}
+.links a{padding:6px 12px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:600;transition:color .2s,background .2s}
+.links a:hover{color:var(--ink)}
+.links a.on{color:var(--ink);background:rgba(255,255,255,.06)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--ink);padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;transition:transform .15s,background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.09)}
+.btn.pri{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:rgba(255,160,100,.5);color:var(--accent-ink);box-shadow:0 6px 24px -6px rgba(255,106,31,.7)}
+.btn.pri:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn.sm{padding:6px 12px;font-size:12px}
+.btn.bad{color:var(--bad);border-color:rgba(255,107,107,.35)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.hero{position:relative;overflow:hidden;padding-top:72px;text-align:center;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.hero-in{position:relative;z-index:2;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.pill b{background:var(--accent);color:var(--accent-ink);padding:3px 10px;border-radius:999px}
+.hero h1{font-size:clamp(34px,6vw,64px);line-height:1.08;margin:22px auto 16px;max-width:760px;font-weight:600}
+.hero .sub{color:var(--muted);max-width:560px;margin:0 auto 26px;font-size:16px}
+.hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.arc-stage{position:relative;margin-top:-8px;padding:clamp(150px,22vw,260px) max(16px,env(safe-area-inset-left,0px)) 0}
+.arc{position:absolute;left:50%;top:60px;width:min(1000px,150vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+  background:conic-gradient(from 210deg,#3b1808 0deg,#ff6a1f 40deg,#ffb27a 70deg,#ff6a1f 100deg,#5a2008 140deg,#0b0b0e 190deg,#0b0b0e 360deg);
+  box-shadow:0 -40px 140px -20px rgba(255,106,31,.45)}
+.arc::after{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 50% 0%,#15100c 0,var(--bg) 42%)}
+.arc-glow{position:absolute;left:50%;top:40px;width:min(640px,90vw);height:200px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,106,31,.32),transparent);filter:blur(30px)}
+.mock{position:relative;margin:0 auto;width:min(960px,100%);text-align:left;padding:0!important;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(6px)}
+.dash{padding:16px 18px 18px;box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dash-top .tabs{display:flex;gap:16px;color:var(--muted);font-size:12px;font-weight:600;flex-wrap:wrap}
+.dash-top .tabs span:first-child{color:var(--ink)}
+.dot-user{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#ffcf9f,var(--accent))}
+.dash h4{font-size:20px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.stat small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.stat b{display:block;font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.hot{border-color:rgba(255,106,31,.4);background:var(--accent-soft)}
+.bar-row{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar-row i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.dash-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;margin-top:10px}
+.mini{padding:14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line);min-width:0}
+.mini h5{margin:0 0 10px;font-size:12px;font-weight:700}
+.bays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bay-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:12px}
+.bay-chip .m{font-family:var(--mono);font-size:11px}
+.chart{display:flex;align-items:flex-end;gap:14px;height:96px;padding-top:6px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+.chart .col i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent-2),#a3390b);min-height:3px}
+.chart .col span{font-size:10px;color:var(--muted);text-align:center}
+.chart .col em{font-style:normal;font-size:11px;font-weight:700}
+section.s{padding:clamp(64px,9vw,120px) 0 0}
+.logos{padding-top:clamp(40px,6vw,72px)!important;text-align:center}
+.logos p{color:var(--muted);font-size:13px;margin-bottom:26px}
+.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.track{display:flex;gap:56px;width:max-content;animation:slide 32s linear infinite}
+.track span{font-size:20px;font-weight:700;color:#8b8b96;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.track span i{width:8px;height:8px;border-radius:2px;background:var(--accent)}
+@keyframes slide{to{transform:translateX(-50%)}}
+.head{text-align:center;max-width:620px;margin:0 auto 40px}
+.head h2{font-size:clamp(28px,4vw,42px);font-weight:500}
+.head p{color:var(--muted);margin-top:10px}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:22px;border-radius:18px;background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);position:relative;overflow:hidden;min-width:0}
+.card h3{font-size:18px;margin-bottom:6px;font-weight:600}
+.card p{color:var(--muted);font-size:13.5px}
+.card.tall{grid-row:span 2}
+.card .viz{margin-top:18px}
+.chipline{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.tag.info{background:var(--info-soft);color:var(--info);border-color:transparent}
+.tag.acc{background:var(--accent-soft);color:var(--accent-2);border-color:transparent}
+.flow{display:grid;gap:8px}
+.flow .step{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:13px}
+.flow .step.on{border-color:rgba(255,106,31,.45);background:var(--accent-soft)}
+.funnel{height:150px;display:grid;place-items:center;position:relative}
+.funnel::before{content:"";width:120px;height:150px;background:linear-gradient(180deg,var(--accent-2),#9a3408);clip-path:polygon(0 0,100% 0,62% 100%,38% 100%);filter:drop-shadow(0 10px 30px rgba(255,106,31,.35))}
+.funnel b{position:absolute;bottom:6px;width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid var(--line-2);display:grid;place-items:center;font-family:var(--mono);font-size:12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+.split.flip .copy{order:2}
+.copy h3{font-size:clamp(22px,3vw,30px);font-weight:500;margin-bottom:12px}
+.copy p{color:var(--muted);margin-bottom:18px;max-width:46ch}
+.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#d4d4da}
+.checks li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:4px;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.6' fill='none' stroke='%231a0a02' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.stage{padding:22px;border-radius:20px;background:radial-gradient(120% 90% at 80% 100%,rgba(255,106,31,.22),transparent 60%),linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);min-width:0}
+.list-demo{display:grid;gap:8px}
+.row-demo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:13px}
+.row-demo .mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.zone{padding:26px;border-radius:20px;background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);display:flex;flex-direction:column;gap:16px;min-width:0}
+.zone.best{border-color:rgba(255,106,31,.55);background:radial-gradient(100% 60% at 50% 0,rgba(255,106,31,.2),transparent 70%),linear-gradient(180deg,var(--card-2),var(--card));box-shadow:0 0 60px -20px rgba(255,106,31,.5)}
+.zone .big{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.zone .big small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}
+.zone .who{color:var(--muted);font-size:13px}
+.zone .checks{margin-top:4px}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.role{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.role .art{aspect-ratio:4/3;position:relative;overflow:hidden}
+.role .art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(255,255,255,.25),transparent 45%)}
+.role .art svg{position:absolute;inset:auto 14px 14px auto;width:42%;opacity:.9}
+.role .body{padding:16px;display:grid;gap:10px;flex:1;align-content:space-between}
+.role h3{font-size:16px}
+.role p{color:var(--muted);font-size:13px}
+.a1{background:linear-gradient(140deg,#ffd0a6,#ff6a1f 60%,#5c1f06)}
+.a2{background:linear-gradient(140deg,#c9e4ea,#4a8a9c 60%,#14323a)}
+.a3{background:linear-gradient(140deg,#eaffb0,#7fb02c 60%,#2b3d0c)}
+.a4{background:linear-gradient(140deg,#e1d2ff,#7a5be0 60%,#24184f)}
+.final{margin-top:clamp(64px,9vw,120px);padding:clamp(24px,4vw,48px);border-radius:28px;position:relative;overflow:hidden;
+  background:radial-gradient(80% 120% at 50% 130%,rgba(255,106,31,.55),transparent 60%),linear-gradient(180deg,#14141a,#0c0c10);border:1px solid var(--line)}
+.final .split{align-items:center}
+.final h2{font-size:clamp(26px,3.6vw,38px);font-weight:500;margin-bottom:10px}
+.final p{color:var(--muted);margin-bottom:18px}
+footer{padding:56px 0 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px;border-top:1px solid var(--line);margin-top:64px}
+footer h2{font-size:24px;font-weight:500;margin:12px 0 8px}
+footer p{color:var(--muted);font-size:13px;max-width:34ch}
+footer h5{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+footer a{display:block;color:#cfcfd6;font-size:13.5px;padding:3px 0}
+footer a:hover{color:var(--accent-2)}
+.copyr{color:var(--faint);font-size:12px;padding-bottom:36px;text-align:center}
+#portal{display:none;padding:32px 0 80px}
+body.in-portal #home{display:none}
+body.in-portal #portal{display:block}
+.login{max-width:440px;margin:6vh auto 0;padding:28px}
+.login h2{font-size:26px;font-weight:600;margin-bottom:6px}
+.login .lead{color:var(--muted);margin-bottom:22px;font-size:14px}
+label.f{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.in{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line-2);color:var(--ink);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;text-transform:none;letter-spacing:0;font-weight:500}
+.in::placeholder{color:var(--faint)}
+.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select.in option{background:#17171d;color:var(--ink)}
+.stackf{display:grid;gap:14px}
+.demo-acc{display:grid;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.demo-acc small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.acc-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);text-align:left;width:100%}
+.acc-btn:hover{border-color:rgba(255,106,31,.5);background:var(--accent-soft)}
+.acc-btn span{font-size:13px;font-weight:700}
+.acc-btn em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.shell{padding:18px 20px 24px;border-radius:22px}
+.shell-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap}
+.ptabs button{background:none;border:0;padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:700;font-size:13px}
+.ptabs button:hover{color:var(--ink)}
+.ptabs button.on{background:rgba(255,255,255,.08);color:var(--ink)}
+.who{display:flex;align-items:center;gap:10px}
+.who .meta{text-align:right;line-height:1.2}
+.who .meta b{display:block;font-size:13px}
+.who .meta small{color:var(--muted);font-size:11px}
+.pg{padding-top:20px;display:grid;gap:18px}
+.pg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pg-head h3{font-size:26px;font-weight:600}
+.pg-head p{color:var(--muted);font-size:13px;margin-top:2px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{padding:18px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid var(--line);min-width:0}
+.panel h4{font-size:15px;margin-bottom:12px;font-weight:700}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:8px 10px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.mono,.mono{font-family:var(--mono);font-size:12px}
+td.act{white-space:nowrap;display:flex;gap:6px}
+.empty{color:var(--muted);font-size:13px;padding:18px;text-align:center;border:1px dashed var(--line-2);border-radius:12px}
+.bay-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.bayc{padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:grid;gap:10px}
+.bayc.free{border-color:rgba(62,207,142,.35)}
+.bayc.busy{border-color:rgba(255,107,107,.3)}
+.bayc .id{font-family:var(--mono);font-size:18px;font-weight:500}
+.bayc .zt{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.note{color:var(--muted);font-size:12.5px}
+.formrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.result{padding:14px 16px;border-radius:14px;font-size:14px;border:1px solid var(--line)}
+.result.ok{background:var(--ok-soft);border-color:rgba(62,207,142,.4)}
+.result.no{background:var(--bad-soft);border-color:rgba(255,107,107,.4)}
+.result b{display:block;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:90;background:#1c1c23;border:1px solid var(--line-2);padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:600;max-width:min(92vw,460px);transition:.25s;box-shadow:0 20px 50px -10px #000}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:rgba(62,207,142,.55)}
+.toast.no{border-color:rgba(255,107,107,.55)}
+.veil{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.veil.show{display:flex}
+.modal{width:min(440px,100%);padding:24px;border-radius:20px;background:#121217;border:1px solid var(--line-2);display:grid;gap:16px;box-shadow:0 40px 100px -20px #000}
+.modal h4{font-size:19px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end}
+.receipt{font-family:var(--mono);font-size:12.5px;white-space:pre-line;background:rgba(255,255,255,.04);border:1px dashed var(--line-2);border-radius:12px;padding:14px;line-height:1.7}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.methods label{display:block;cursor:pointer}
+.methods input{position:absolute;opacity:0}
+.methods span{display:block;text-align:center;padding:12px 6px;border-radius:12px;border:1px solid var(--line-2);font-weight:700;font-size:13px}
+.methods input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-2)}
+.methods input:focus-visible+span{outline:2px solid var(--accent-2);outline-offset:2px}
+@media (max-width:900px){
+  .links{display:none}
+  .bento,.zones,.roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zones{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .split.flip .copy{order:0}
+  footer{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr!important}
+}
+@media (max-width:600px){
+  .bento,.roles{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-grid{grid-template-columns:1fr}
+  .dash-top .tabs{display:none}
+  .hero{padding-top:44px}
+  .arc-stage{padding-top:190px}
+  footer{grid-template-columns:1fr}
+  .shell{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){.track{animation:none}html{scroll-behavior:auto}.toast{transition:none}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="#home" data-go="home">CAMPUSPARK<i></i></a>
+  <div class="links">
+    <a href="#home" data-go="home" class="on">Home</a>
+    <a href="#features" data-go="features">Features</a>
+    <a href="#zones" data-go="zones">Zones</a>
+    <a href="#roles" data-go="roles">Roles</a>
+    <a href="#contact" data-go="contact">Contact</a>
+  </div>
+  <a class="btn pri" href="#portal" id="navcta">Open portal →</a>
+</div></nav>
+
+<main id="home">
+  <header class="hero">
+    <div class="hero-in">
+      <span class="pill"><b>What's new</b> Permits &amp; fines v1.0 →</span>
+      <h1>Intelligent parking,<br>run by campus rules.</h1>
+      <p class="sub">One place for vehicles, permits, gate checks, violations and fines. Every role gets exactly the tools it needs, nothing more.</p>
+      <div class="cta"><a class="btn" href="#features" data-go="features">Learn more →</a><a class="btn pri" href="#portal">Open portal →</a></div>
+    </div>
+    <div class="arc-stage">
+      <div class="arc-glow"></div><div class="arc"></div>
+      <div class="mock hero-in">
+        <div class="glass dash" id="heroDash"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="s logos" aria-label="Campus zones">
+      <p>Zones, checks and receipts already wired in</p>
+      <div class="marquee"><div class="track" id="track"></div></div>
+    </section>
+
+    <section class="s" id="features">
+      <div class="head"><h2>Powerful features</h2><p>Everything from the first vehicle registration to the last refund, enforced by the same rules at every step.</p></div>
+      <div class="bento">
+        <div class="card"><h3>Permit lifecycle</h3><p>Students and staff request a permit per vehicle. Admins approve or revoke with a reason.</p>
+          <div class="viz flow"><div class="step"><span class="tag warn">Pending</span> Request submitted</div><div class="step on"><span class="tag ok">Approved</span> Valid for one year</div><div class="step"><span class="tag bad">Revoked</span> Reason recorded</div></div></div>
+        <div class="card"><h3>Gate verification</h3><p>Officers check a permit or visitor pass. Valid ones get a bay from the right zone automatically.</p>
+          <div class="viz chipline"><span class="tag acc">Staff → Reserved</span><span class="tag info">Student → Regular</span><span class="tag ok">Visitor → Visitor</span></div></div>
+        <div class="card tall"><h3>Create without friction</h3><p>Register up to three vehicles, one plate per vehicle, unique across the campus.</p>
+          <div class="funnel"><b>3</b></div>
+          <div class="viz list-demo"><div class="row-demo"><span>Toyota Corolla</span><span class="mono">ABC1234</span></div><div class="row-demo"><span>Hyundai Elantra</span><span class="mono">KHT5521</span></div></div></div>
+        <div class="card"><h3>Violations &amp; fines</h3><p>Every violation creates a fine linked to the vehicle. Paid or waived fines close the violation.</p>
+          <div class="viz chipline"><span class="tag warn">Unpaid</span><span class="tag ok">Paid</span><span class="tag info">Waived</span></div></div>
+        <div class="card"><h3>Three ways to pay</h3><p>Card, cash or wallet. Each payment produces a receipt, and admins can refund it later.</p>
+          <div class="viz chipline"><span class="tag">Card</span><span class="tag">Cash</span><span class="tag">Wallet</span></div></div>
+      </div>
+    </section>
+
+    <section class="s">
+      <div class="split">
+        <div class="copy">
+          <h3>Top management, to help you see the bigger picture</h3>
+          <p>Admins see every permit, visitor pass, fine and payment in one place, and can suspend any account except their own.</p>
+          <ul class="checks"><li>Approve, revoke and track permits</li><li>Issue visitor passes with a valid-until date</li><li>Waive fines and refund payments</li></ul>
+          <a class="btn" style="margin-top:22px" href="#portal" data-demo="admin@campus.edu">See the admin view →</a>
+        </div>
+        <div class="stage"><div class="list-demo" id="liveList"></div></div>
+      </div>
+    </section>
+
+    <section class="s">
+      <div class="split flip">
+        <div class="copy">
+          <h3>Helping you move fast at the gate</h3>
+          <p>Security officers check access, see which bay was assigned and release it when the vehicle leaves.</p>
+          <ul class="checks"><li>Permit and visitor checks in seconds</li><li>Bays assigned by role and zone</li><li>Violations recorded against a registered vehicle</li></ul>
+          <a class="btn" style="margin-top:22px" href="#portal" data-demo="officer@campus.edu">See the gate view →</a>
+        </div>
+        <div class="stage"><div class="list-demo" id="liveBays"></div></div>
+      </div>
+    </section>
+
+    <section class="s" id="zones">
+      <div class="head"><h2>Parking zones for everyone</h2><p>Each role parks in its own zone. Availability below is live from the portal.</p></div>
+      <div class="zones" id="zoneCards"></div>
+    </section>
+
+    <section class="s" id="roles">
+      <div class="head"><h2>Sign in as any role</h2><p>Four roles, four dashboards. Pick one to open the portal with the demo account filled in.</p></div>
+      <div class="roles">
+        <article class="role"><div class="art a1"><svg viewBox="0 0 64 64" fill="none" stroke="#1a0a02" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24l24-10 24 10-24 10z"/><path d="M18 30v12c4 5 24 5 28 0V30"/></svg></div><div class="body"><div><h3>Student</h3><p>Register vehicles, request permits, pay fines.</p></div><a class="btn sm" href="#portal" data-demo="student@campus.edu">Sign in →</a></div></article>
+        <article class="role"><div class="art a2"><svg viewBox="0 0 64 64" fill="none" stroke="#0b1d22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="18" width="44" height="32" rx="4"/><path d="M24 18v-4h16v4M10 32h44"/></svg></div><div class="body"><div><h3>Staff</h3><p>Park in Reserved bays with an approved permit.</p></div><a class="btn sm" href="#portal" data-demo="staff@campus.edu">Sign in →</a></div></article>
+        <article class="role"><div class="art a3"><svg viewBox="0 0 64 64" fill="none" stroke="#1d2a07" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8l20 8v14c0 12-8 22-20 26C20 52 12 42 12 30V16z"/><path d="M24 31l6 6 11-12"/></svg></div><div class="body"><div><h3>Security officer</h3><p>Check the gate and record violations.</p></div><a class="btn sm" href="#portal" data-demo="officer@campus.edu">Sign in →</a></div></article>
+        <article class="role"><div class="art a4"><svg viewBox="0 0 64 64" fill="none" stroke="#150d33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="8"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6"/></svg></div><div class="body"><div><h3>Administrator</h3><p>Approve permits, manage users and fines.</p></div><a class="btn sm" href="#portal" data-demo="admin@campus.edu">Sign in →</a></div></article>
+      </div>
+    </section>
+
+    <section class="final"><div class="split">
+      <div><h2>Try the whole flow in two minutes</h2><p>Register a car as the student, approve it as the admin, then check it in at the gate as the officer.</p><a class="btn pri" href="#portal">Open portal →</a></div>
+      <div class="glass" style="padding:18px"><div class="list-demo" id="liveSteps"></div></div>
+    </div></section>
+
+    <footer id="contact">
+      <div><a class="logo" href="#home" data-go="home" style="padding:0">CAMPUSPARK<i></i></a><h2>Parking that follows the rules.</h2><p>A campus parking and permit management prototype with a working portal for all four roles.</p></div>
+      <div><h5>Main pages</h5><a href="#home" data-go="home">Home</a><a href="#features" data-go="features">Features</a><a href="#zones" data-go="zones">Zones</a><a href="#roles" data-go="roles">Roles</a></div>
+      <div><h5>Portal</h5><a href="#portal">Sign in</a><a href="#portal" data-demo="student@campus.edu">Student demo</a><a href="#portal" data-demo="officer@campus.edu">Officer demo</a><a href="#portal" data-demo="admin@campus.edu">Admin demo</a></div>
+      <div><h5>Demo data</h5><a href="#portal" id="resetLink">Reset demo data</a></div>
+    </footer>
+    <p class="copyr">CampusPark · Smart Campus Parking &amp; Permit Management · Prototype</p>
+  </div>
+</main>
+
+<main id="portal"><div class="wrap" id="portalRoot"></div></main>
+<div class="veil" id="veil"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>dstr(new Date());
+const nextYear=()=>{const d=new Date();d.setFullYear(d.getFullYear()+1);return dstr(d)};
+const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d};
+const money=n=>Number(n).toFixed(2);
+const KEY='campuspark-v1';
+
+/* ---------- state ---------- */
+function seed(){
+  return {
+    users:[
+      {id:'USR-1',name:'System Admin',email:'admin@campus.edu',pw:'admin123',role:'admin',active:true,extId:'ADM-1',vehicles:[]},
+      {id:'USR-2',name:'Sample Student',email:'student@campus.edu',pw:'student123',role:'student',active:true,extId:'STU-1001',dept:'Software Engineering',vehicles:[{id:'VEH-1',plate:'ABC1234',make:'Toyota',model:'Corolla'}]},
+      {id:'USR-3',name:'Dr. Hany',email:'staff@campus.edu',pw:'staff123',role:'staff',active:true,extId:'EMP-501',dept:'Computer Science',vehicles:[{id:'VEH-2',plate:'KHT5521',make:'Hyundai',model:'Elantra'}]},
+      {id:'USR-4',name:'Sample Officer',email:'officer@campus.edu',pw:'officer123',role:'officer',active:true,extId:'OFF-1',vehicles:[]}
+    ],
+    permits:[
+      {id:'PRM-1',vehicleId:'VEH-1',issued:today(),expires:nextYear(),status:'Pending',spaceId:'',reason:''},
+      {id:'PRM-2',vehicleId:'VEH-2',issued:today(),expires:nextYear(),status:'Approved',spaceId:'',reason:''}
+    ],
+    passes:[],
+    spaces:mkBays(),
+    violations:[{id:'VIO-1',vehicleId:'VEH-1',when:today(),reason:'Parked outside a marked bay',status:'Open'}],
+    fines:[{id:'FIN-1',amount:150,issued:today(),status:'Unpaid',vehicleId:'VEH-1',violationId:'VIO-1',waive:''}],
+    payments:[],
+    n:{veh:3,prm:3,pass:1,pay:1,fin:2,vio:2}
+  };
+}
+
+/* ---------- database + accounts (Supabase) ---------- */
+const SUPABASE_URL='https://flrxamltodhwxubiaudd.supabase.co';       // e.g. https://xxxx.supabase.co
+const SUPABASE_KEY='sb_publishable_OOcKJZ0H179ywC1VkMF4XQ_s58pajUb';       // the "anon public" key
+const sb=(SUPABASE_URL&&SUPABASE_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const rid=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+const gid=(p,k)=>{if(sb)return p+rid();const v=S.n[k];S.n[k]++;return p+v};
+const empty=()=>({users:[],permits:[],passes:[],spaces:[],violations:[],fines:[],payments:[],n:{veh:1,prm:1,pass:1,pay:1,fin:1,vio:1}});
+let S,authMode='in',garage='all';
+if(sb)S=empty();
+else{try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):seed()}catch(e){S=seed()}if(!S||!S.users)S=seed()}
+
+function mkBays(){const out=[];for(const g of ['H','B','G'])for(let i=1;i<=20;i++)out.push({id:g+'-'+String(i).padStart(2,'0'),zone:g,type:i<=14?'Regular':i<=18?'Reserved':'Visitor',occ:false});return out}
+const garages=()=>{const o=['H','B','G'];return [...new Set([...o,...S.spaces.map(x=>x.zone)])].filter(g=>S.spaces.some(x=>x.zone===g))};
+const garageChips=()=>{
+  const base=isMember(me)?S.spaces.filter(x=>!x.occ&&x.type===myBayType(me)):S.spaces.filter(x=>!x.occ);
+  const chip=(g,t,n)=>`<button class="btn sm ${garage===g?'pri':''}" data-act="garage" data-g="${g}">${t} · ${n} free</button>`;
+  return `<div class="chipline">${chip('all','All buildings',base.length)}${garages().map(g=>chip(g,'Building '+g,base.filter(x=>x.zone===g).length)).join('')}</div>`};
+const myBayType=u=>u&&u.role==='staff'?'Reserved':u&&u.role==='student'?'Regular':null;
+const MYBOOK=()=>{const mine=S.permits.filter(p=>p.spaceId&&me.vehicles.some(v=>v.id===p.vehicleId));
+  return `<div class="panel"><h4>My reserved bay</h4>${table(['Bay','Vehicle','Permit',''],mine.map(p=>`<tr><td class="mono">${p.spaceId}</td><td class="mono">${esc(plateOf(p.vehicleId))}</td><td class="mono">${p.id}</td><td class="act"><button class="btn sm bad" data-act="unbook" data-id="${p.id}">Release bay</button></td></tr>`),'You have no bay yet. Reserve one below. You need a vehicle with an approved permit.')}</div>`};
+function openReserve(spId){
+  const ok2=me.vehicles.filter(v=>S.permits.some(p=>p.vehicleId===v.id&&permitOk(p)&&!p.spaceId));
+  if(!ok2.length)return toast(err('To reserve a bay you need a vehicle with an approved permit and no bay yet.'));
+  openModal(`<h4>Reserve ${esc(spId)}</h4><form data-form="m" class="stackf"><label class="f">Vehicle<select class="in" id="rveh">${ok2.map(v=>`<option value="${v.id}">${esc(v.plate)} · ${esc(v.make)} ${esc(v.model)}</option>`).join('')}</select></label><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Reserve bay</button></div></form>`,async()=>{
+    const r=await A.reserve(spId,$('#rveh').value);toast(r);if(r.ok){closeModal();rerender()}
+  });
+}
+const ADDBAY=`<div class="panel"><h4>Add a bay</h4><form data-form="addbay" class="formrow"><label class="f">Zone<input class="in" id="bzone" placeholder="H" required></label><label class="f">Type<select class="in" id="btype"><option>Regular</option><option>Reserved</option><option>Visitor</option></select></label><button class="btn pri">Add bay</button></form></div>`;
+const SAMPLE=`<div class="row-demo"><div><b>PRM-A12</b> <span class="mono">•••• 123</span></div><span class="tag ok">Approved</span></div><div class="row-demo"><div><b>PRM-B07</b> <span class="mono">•••• 552</span></div><span class="tag warn">Pending</span></div><div class="row-demo"><div><b>FIN-C31</b> <span class="mono">150.00</span></div><span class="tag info">Waived</span></div><p class="note" style="text-align:center">Sample rows. Real records are visible to signed-in admins.</p>`;
+
+const T=[
+ ['profiles',s=>s.users.map(u=>({id:u.id,name:u.name,email:u.email,role:u.role,active:u.active,ext_id:u.extId||null,dept:u.dept||null}))],
+ ['spaces',s=>s.spaces.map(x=>({id:x.id,zone:x.zone,type:x.type,occupied:x.occ}))],
+ ['vehicles',s=>s.users.flatMap(u=>u.vehicles.map(v=>({id:v.id,user_id:u.id,plate:v.plate,make:v.make,model:v.model})))],
+ ['permits',s=>s.permits.map(p=>({id:p.id,vehicle_id:p.vehicleId,issued:p.issued,expires:p.expires,status:p.status,space_id:p.spaceId||null,reason:p.reason||''}))],
+ ['visitor_passes',s=>s.passes.map(a=>({id:a.id,visitor_name:a.name,plate:a.plate,valid_until:a.until,status:a.status,space_id:a.spaceId||null}))],
+ ['violations',s=>s.violations.map(v=>({id:v.id,vehicle_id:v.vehicleId,occurred:v.when,reason:v.reason,status:v.status}))],
+ ['fines',s=>s.fines.map(f=>({id:f.id,vehicle_id:f.vehicleId,violation_id:f.violationId||null,amount:f.amount,issued:f.issued,status:f.status,waive_reason:f.waive||''}))],
+ ['payments',s=>s.payments.map(p=>({id:p.id,fine_id:p.fineId,amount:p.amount,paid_on:p.date,method:p.method,status:p.status}))]
+];
+const srt=a=>a.slice().sort((x,y)=>String(x.created_at||'').localeCompare(String(y.created_at||'')));
+const mapSp=x=>({id:x.id,zone:x.zone,type:x.type,occ:x.occupied});
+function build(r){
+  const veh=srt(r.vehicles);
+  return {
+    users:r.profiles.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(u=>({id:u.id,name:u.name,email:u.email,role:u.role,active:u.active,extId:u.ext_id||'',dept:u.dept||undefined,vehicles:veh.filter(v=>v.user_id===u.id).map(v=>({id:v.id,plate:v.plate,make:v.make,model:v.model}))})),
+    permits:srt(r.permits).map(p=>({id:p.id,vehicleId:p.vehicle_id,issued:p.issued,expires:p.expires,status:p.status,spaceId:p.space_id||'',reason:p.reason||''})),
+    passes:srt(r.visitor_passes).map(a=>({id:a.id,name:a.visitor_name,plate:a.plate,until:a.valid_until,status:a.status,spaceId:a.space_id||''})),
+    spaces:r.spaces.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(mapSp),
+    violations:srt(r.violations).map(v=>({id:v.id,vehicleId:v.vehicle_id,when:v.occurred,reason:v.reason,status:v.status})),
+    fines:srt(r.fines).map(f=>({id:f.id,amount:Number(f.amount),issued:f.issued,status:f.status,vehicleId:f.vehicle_id,violationId:f.violation_id,waive:f.waive_reason||''})),
+    payments:srt(r.payments).map(p=>({id:p.id,amount:Number(p.amount),date:p.paid_on,method:p.method,status:p.status,fineId:p.fine_id})),
+    n:{}
+  };
+}
+
+/* only changed rows are sent. Profiles are written by admins only. */
+const last={};let q=Promise.resolve();
+const syncDB=()=>q=q.then(async()=>{
+  for(const [t,f] of T){
+    if(t==='profiles'&&!(me&&me.role==='admin'))continue;
+    const rows=f(S),L=last[t]||{};
+    const ch=rows.filter(r=>L[r.id]!==JSON.stringify(r));
+    if(t==='profiles'){for(const r of ch){const {id,...rest}=r;const {error}=await sb.from(t).update(rest).eq('id',id);if(error)throw error}}
+    else if(ch.length){const {error}=await sb.from(t).upsert(ch);if(error)throw error}
+    last[t]=Object.fromEntries(rows.map(r=>[r.id,JSON.stringify(r)]));
+  }
+}).catch(e=>{console.error(e);toast(err('Not saved: '+e.message))});
+
+async function loadDB(){
+  await q;
+  const r={};
+  for(const [t] of T){const {data,error}=await sb.from(t).select('*');if(error)throw error;r[t]=data}
+  S=build(r);T.forEach(([t,f])=>last[t]=Object.fromEntries(f(S).map(x=>[x.id,JSON.stringify(x)])));
+}
+async function loadPublic(){
+  const [a,b]=await Promise.all([sb.from('spaces').select('*'),sb.rpc('public_stats')]);
+  if(!a.error)S.spaces=a.data.slice().sort((x,y)=>x.id.localeCompare(y.id)).map(mapSp);
+  if(!b.error)window.__pub=b.data;
+}
+const pubMode=()=>!!sb&&!me;
+const pubStats=()=>({total:S.spaces.length,free:S.spaces.filter(s=>!s.occ).length,active:window.__pub?.active||0,unpaid:window.__pub?.unpaid||0});
+const pubBy=()=>['Pending','Approved','Revoked','Expired'].map(k=>[k,window.__pub?.by?.[k]||0]);
+const save=()=>{if(sb){syncDB();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+async function refresh(){if(!sb||!me)return;try{await loadDB();me=S.users.find(u=>u.id===me.id)||me}catch(e){}}
+
+async function enter(user){
+  await loadDB();
+  const u=S.users.find(x=>x.id===user.id);
+  if(!u||!u.active){await sb.auth.signOut();S=empty();me=null;await loadPublic();rerender();return toast(err('This account is suspended or not set up.'))}
+  me=u;page=NAV[u.role][0][0];location.hash='#portal';rerender();
+}
+async function doLogin(){
+  const email=$('#lemail').value.trim(),pw=$('#lpw').value;
+  if(!sb){const u=A.login(email,pw);if(!u)return toast(err('Wrong email or password, or the account is suspended.'));me=u;page=NAV[u.role][0][0];renderPortal();return toast(ok('Welcome '+u.name+' ('+ROLE_NAME[u.role]+').'))}
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
+  if(error)return toast(err(error.message));
+  await enter(data.user);if(me)toast(ok('Welcome '+me.name+' ('+ROLE_NAME[me.role]+').'));
+}
+async function doSignup(){
+  const v=id=>$('#'+id).value.trim(),pw=$('#spw').value;
+  if(pw.length<8)return toast(err('Password must be at least 8 characters.'));
+  if(pw!==$('#spw2').value)return toast(err('Passwords do not match.'));
+  const meta={name:v('sname'),role:$('#srole').value,ext_id:v('sext'),dept:v('sdept')},email=v('semail').toLowerCase();
+  if(!sb){
+    if(S.users.some(u=>u.email===email))return toast(err('This email is already registered.'));
+    S.users.push({id:'USR-'+rid(),name:meta.name,email,pw,role:meta.role==='staff'?'staff':'student',active:true,extId:meta.ext_id,dept:meta.dept||undefined,vehicles:[]});save();
+    authMode='in';renderPortal();return toast(ok('Account created. You can sign in now.'));
+  }
+  const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:meta,emailRedirectTo:location.origin+location.pathname}});
+  if(error)return toast(err(error.message));
+  if(data.session){await enter(data.user);if(me)toast(ok('Welcome '+me.name+'.'))}
+  else{authMode='in';renderPortal();toast(ok('Account created. Check your email to confirm it, then sign in.'))}
+}
+async function doForgot(){
+  if(!sb)return toast(err('Password reset needs the online database.'));
+  const {error}=await sb.auth.resetPasswordForEmail($('#femail').value.trim(),{redirectTo:location.origin+location.pathname});
+  if(error)return toast(err(error.message));
+  authMode='in';renderPortal();toast(ok('If that email exists, a reset link is on its way.'));
+}
+async function doLogout(){
+  if(sb){await sb.auth.signOut();S=empty();await loadPublic()}
+  me=null;page='bays';gateRes=null;rerender();
+}
+async function doAccount(){
+  const name=$('#aname').value.trim(),dept=$('#adept').value.trim();
+  if(!name)return toast(err('Name cannot be empty.'));
+  me.name=name;me.dept=dept||undefined;
+  if(sb){const {error}=await sb.from('profiles').update({name,dept:dept||null}).eq('id',me.id);if(error)return toast(err(error.message));await refresh()}
+  else save();
+  rerender();toast(ok('Profile saved.'));
+}
+async function doPw(){
+  const {error}=await sb.auth.updateUser({password:$('#npw').value});
+  if(error)return toast(err(error.message));
+  $('#npw').value='';toast(ok('Password updated.'));
+}
+function openNewPw(){
+  openModal(`<h4>Set a new password</h4><form data-form="m" class="stackf"><label class="f">New password<input class="in" id="np" type="password" minlength="8" required></label><div class="acts"><button class="btn pri">Save password</button></div></form>`,async()=>{
+    const {error}=await sb.auth.updateUser({password:$('#np').value});
+    if(error)return toast(err(error.message));closeModal();toast(ok('Password updated.'));
+  });
+}
+function authView(){
+  const tab=(m,t)=>`<button class="${authMode===m?'on':''}" data-act="mode" data-m="${m}">${t}</button>`;
+  const tabs=`<div class="ptabs" style="margin-bottom:18px">${tab('in','Sign in')}${tab('up','Create account')}</div>`;
+  if(authMode==='up')return `<div class="glass login">${tabs}<h2>Create your account</h2><p class="lead">For students and staff. Officer and administrator roles are assigned by an administrator.</p>
+    <form data-form="signup" class="stackf">
+      <label class="f">Full name<input class="in" id="sname" autocomplete="name" required></label>
+      <div class="formrow"><label class="f">I am a<select class="in" id="srole"><option value="student">Student</option><option value="staff">Staff member</option></select></label>
+      <label class="f">Student / employee ID<input class="in" id="sext" required></label></div>
+      <label class="f">Department<input class="in" id="sdept"></label>
+      <label class="f">Email<input class="in" id="semail" type="email" autocomplete="email" required></label>
+      <label class="f">Password<input class="in" id="spw" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required></label>
+      <label class="f">Confirm password<input class="in" id="spw2" type="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="btn pri" style="justify-content:center;padding:12px">Create account</button></form></div>`;
+  if(authMode==='forgot')return `<div class="glass login"><h2>Reset password</h2><p class="lead">Enter your email and we will send you a reset link.</p>
+    <form data-form="forgot" class="stackf"><label class="f">Email<input class="in" id="femail" type="email" required></label>
+    <button class="btn pri" style="justify-content:center;padding:12px">Send reset link</button>
+    <button type="button" class="btn" style="justify-content:center" data-act="mode" data-m="in">Back to sign in</button></form></div>`;
+  return `<div class="glass login">${tabs}<h2>Sign in</h2><p class="lead">${sb?'Use the email and password of your account.':'Offline demo mode: use a demo account or create your own.'}</p>
+    <form data-form="login" class="stackf">
+      <label class="f">Email<input class="in" id="lemail" type="email" autocomplete="username" placeholder="you@campus.edu" required></label>
+      <label class="f">Password<input class="in" id="lpw" type="password" autocomplete="current-password" placeholder="••••••••" required></label>
+      <button class="btn pri" style="justify-content:center;padding:12px">Sign in</button>
+      ${sb?`<button type="button" class="btn sm" style="justify-self:center" data-act="mode" data-m="forgot">Forgot your password?</button>`:''}
+    </form>
+    ${sb?'':`<div class="demo-acc"><small>Demo accounts</small>${S.users.map(u=>`<button class="acc-btn" data-act="fill" data-email="${esc(u.email)}"><span>${esc(ROLE_NAME[u.role])}</span><em>${esc(u.email)}</em></button>`).join('')}</div>`}</div>`;
+}
+async function initAuth(){
+  const rl=$('#resetLink');if(rl)rl.closest('div').style.display='none';
+  const rp=document.querySelector('#roles .head p');if(rp)rp.textContent='Four roles, four dashboards. Students and staff create their own account; administrators assign officer and administrator roles.';
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')openNewPw()});
+  try{
+    const {data}=await sb.auth.getSession();
+    if(data.session)await enter(data.session.user);else{await loadPublic();rerender()}
+  }catch(e){console.error(e);toast(err('Could not reach the database.'))}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&me&&!$('#veil').classList.contains('show'))refresh().then(rerender)});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-role]');if(s)act(A.setRole(me,s.dataset.role,s.value))});
+if(sb)setTimeout(initAuth,0);
+
+const ROLE_NAME={admin:'Administrator',student:'Student',staff:'Staff',officer:'Security Officer'};
+const isMember=u=>u&&(u.role==='student'||u.role==='staff');
+const owner=vid=>S.users.find(u=>u.vehicles.some(v=>v.id===vid));
+const vehicle=vid=>{for(const u of S.users){const v=u.vehicles.find(x=>x.id===vid);if(v)return v}return null};
+const plateOf=vid=>vehicle(vid)?.plate||vid;
+const permitOk=p=>p.status==='Approved'&&today()>=p.issued&&today()<=p.expires;
+const permitView=p=>p.status==='Approved'&&today()>p.expires?'Expired':p.status;
+const passView=a=>a.status==='Active'&&today()>a.until?'Expired':a.status;
+const hasActiveOrPending=vid=>S.permits.some(p=>p.vehicleId===vid&&(p.status==='Pending'||permitOk(p)));
+const spaceHolder=sp=>{const p=S.permits.find(x=>x.spaceId===sp.id);if(p)return p.id+' · '+plateOf(p.vehicleId);const a=S.passes.find(x=>x.spaceId===sp.id);return a?a.id+' · '+a.plate:''};
+
+/* ---------- services ---------- */
+const A={
+  login(email,pw){const u=S.users.find(x=>x.email===email&&x.pw===pw&&x.active);return u||null},
+  addVehicle(u,plate,make,model){
+    if(u.vehicles.length>=3)return err('You can register up to 3 vehicles only.');
+    plate=plate.trim().replace(/\s+/g,'').toUpperCase();
+    if(!plate||S.users.some(x=>x.vehicles.some(v=>v.plate.toUpperCase()===plate)))return err('Plate number is empty or already registered.');
+    const id=gid('VEH-','veh');
+    u.vehicles.push({id,plate,make:make.trim(),model:model.trim()});save();return ok('Vehicle registered with ID '+id);
+  },
+  requestPermit(u,vid){
+    if(!u.vehicles.some(v=>v.id===vid))return err('Vehicle not found. Register it first.');
+    if(hasActiveOrPending(vid))return err('This vehicle already has a pending or active permit.');
+    const id=gid('PRM-','prm');
+    S.permits.push({id,vehicleId:vid,issued:today(),expires:nextYear(),status:'Pending',spaceId:'',reason:''});save();
+    return ok('Permit request submitted with ID '+id+' and Pending status.');
+  },
+  approve(id){const p=S.permits.find(x=>x.id===id);if(!p||p.status!=='Pending')return err('Permit not found or not in Pending status.');p.status='Approved';save();return ok('Permit approved successfully.')},
+  revoke(id,reason){
+    const p=S.permits.find(x=>x.id===id);reason=reason.trim();
+    if(!p||!reason||p.status==='Revoked'||p.status==='Expired')return err('Could not revoke permit (invalid ID or empty reason).');
+    p.status='Revoked';p.reason=reason;
+    if(p.spaceId){const sp=S.spaces.find(s=>s.id===p.spaceId);if(sp)sp.occ=false;p.spaceId=''}
+    save();return ok('Permit revoked successfully.');
+  },
+  issuePass(name,plate,until){
+    name=name.trim();plate=plate.trim();
+    if(!name||!plate||!validDate(until)||until<today())return err('Failed to issue visitor pass. Use a valid future date as YYYY-MM-DD.');
+    const id=gid('VP-','pass');
+    S.passes.push({id,name,plate,until,status:'Active',spaceId:''});save();return ok('Visitor pass issued with ID '+id);
+  },
+  gatePermit(id){
+    const p=S.permits.find(x=>x.id===id.trim());
+    if(!p)return deny('Access denied: permit not found.');
+    if(!permitOk(p))return deny('Access denied: permit not approved or expired.');
+    if(p.spaceId)return grant('Access granted. Assigned space: '+p.spaceId);
+    const staff=owner(p.vehicleId)?.role==='staff';const type=staff?'Reserved':'Regular';
+    const sp=S.spaces.find(s=>!s.occ&&s.type===type);
+    if(!sp)return {ok:true,gate:true,msg:'Access granted, but no matching '+type+' space is available.'};
+    sp.occ=true;p.spaceId=sp.id;save();return grant('Access granted. Assigned space: '+sp.id+' ('+type+', building '+sp.zone+')');
+  },
+  gateVisitor(id){
+    const a=S.passes.find(x=>x.id===id.trim());
+    if(!a)return deny('Access denied: visitor pass not found.');
+    if(a.status!=='Active'||today()>a.until)return deny('Access denied: invalid pass or no visitor space available.');
+    if(a.spaceId)return grant('Visitor access granted. Assigned visitor space: '+a.spaceId);
+    const sp=S.spaces.find(s=>!s.occ&&s.type==='Visitor');
+    if(!sp)return deny('Access denied: invalid pass or no visitor space available.');
+    sp.occ=true;a.spaceId=sp.id;save();return grant('Visitor access granted. Assigned visitor space: '+sp.id);
+  },
+  release(id){
+    id=id.trim();const h=S.permits.find(x=>x.id===id)||S.passes.find(x=>x.id===id);
+    if(!h)return err('Permit or visitor pass not found.');
+    if(!h.spaceId)return err('This permit or pass has no assigned space.');
+    const sp=S.spaces.find(s=>s.id===h.spaceId);const sid=h.spaceId;if(sp)sp.occ=false;h.spaceId='';save();return ok('Space '+sid+' is now available.');
+  },
+  violation(vid,reason,amount){
+    reason=reason.trim();amount=Number(amount);
+    if(!owner(vid))return err('Vehicle not found. A violation needs a registered vehicle.');
+    if(!reason||!(amount>0))return err('Invalid reason or fine amount.');
+    const vid2=gid('VIO-','vio');const fid=gid('FIN-','fin');
+    S.violations.push({id:vid2,vehicleId:vid,when:today(),reason,status:'Open'});
+    S.fines.push({id:fid,amount,issued:today(),status:'Unpaid',vehicleId:vid,violationId:vid2,waive:''});save();
+    return ok('Violation recorded. Fine created with ID '+fid);
+  },
+  pay(u,fid,method){
+    const f=S.fines.find(x=>x.id===fid&&u.vehicles.some(v=>v.id===x.vehicleId));
+    if(!f||f.status!=='Unpaid'||!(f.amount>0))return err('Payment failed or fine not found.');
+    const id=gid('PAY-','pay');
+    const pay={id,amount:f.amount,date:today(),method,fineId:fid,status:'Completed'};
+    S.payments.push(pay);f.status='Paid';
+    const v=S.violations.find(x=>x.id===f.violationId);if(v)v.status='Resolved';save();
+    return {ok:true,msg:'Payment completed.',receipt:'Payment receipt\nPayment ID: '+id+'\nAmount: '+money(f.amount)+'\nDate: '+pay.date+'\nMethod: '+method};
+  },
+  waive(fid,reason){
+    const f=S.fines.find(x=>x.id===fid);reason=reason.trim();
+    if(!f||f.status!=='Unpaid'||!reason)return err('Fine not found, already settled, or empty reason.');
+    f.status='Waived';f.waive=reason;const v=S.violations.find(x=>x.id===f.violationId);if(v)v.status='Resolved';save();return ok('Fine waived successfully.');
+  },
+  refund(pid){const p=S.payments.find(x=>x.id===pid);if(!p||p.status==='Refunded')return err('Payment not found or already refunded.');p.status='Refunded';save();return ok('Payment refunded successfully.')},
+  setRole(admin,uid,role){const u=S.users.find(x=>x.id===uid);if(!u||u.id===admin.id||!ROLE_NAME[role])return err('Cannot change this role.');u.role=role;save();return ok(u.name+' is now '+ROLE_NAME[role]+'.')},
+  addSpace(zone,type){zone=zone.trim();if(!zone||!['Regular','Reserved','Visitor'].includes(type))return err('Enter a zone and a bay type.');const id='SP-'+(sb?rid():String(100+S.spaces.length+1));S.spaces.push({id,zone,type,occ:false});save();return ok('Bay '+id+' added.')},
+  async reserve(spaceId,vid){
+    if(sb)await refresh();
+    const u=me,type=myBayType(u),v=u&&u.vehicles.find(x=>x.id===vid);
+    if(!type||!v)return err('Only students and staff can reserve a bay for their own vehicle.');
+    const p=S.permits.find(x=>x.vehicleId===vid&&permitOk(x));
+    if(!p)return err('This vehicle has no approved permit.');
+    if(p.spaceId)return err('This vehicle already has bay '+p.spaceId+'.');
+    const sp=S.spaces.find(x=>x.id===spaceId);
+    if(!sp||sp.occ)return err('Sorry, this bay is no longer available.');
+    if(sp.type!==type)return err('This bay is not in your zone ('+type+').');
+    if(sb){const {data,error}=await sb.from('spaces').update({occupied:true}).eq('id',spaceId).eq('occupied',false).select();
+      if(error)return err(error.message);
+      if(!data.length){await refresh();return err('Sorry, this bay was just taken.')}}
+    sp.occ=true;p.spaceId=sp.id;save();
+    return ok('Bay '+sp.id+' reserved for '+v.plate+'.');
+  },
+  releaseOwn(u,id){const p=S.permits.find(x=>x.id===id&&u.vehicles.some(v=>v.id===x.vehicleId));if(!p||!p.spaceId)return err('You have no bay to release.');return A.release(id)},
+  toggle(admin,uid){const u=S.users.find(x=>x.id===uid);if(!u)return err('User not found.');if(u.id===admin.id)return err('Cannot modify your own admin account.');u.active=!u.active;save();return ok('Updated status for '+u.name+' to '+(u.active?'Active.':'Suspended.'))}
+};
+function ok(msg){return {ok:true,msg}}
+function err(msg){return {ok:false,msg}}
+function grant(msg){return {ok:true,gate:true,msg}}
+function deny(msg){return {ok:false,gate:true,msg}}
+
+/* ---------- UI plumbing ---------- */
+let me=null,page='bays',gateRes=null,toastT;
+function toast(r){const t=$('#toast');t.textContent=r.msg;t.className='toast show '+(r.ok?'ok':'no');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3600)}
+let modalSubmit=null;
+function openModal(html,onSubmit){const m=$('#modal');m.innerHTML=html;modalSubmit=onSubmit;$('#veil').classList.add('show');const f=m.querySelector('input,textarea,select,button');if(f)f.focus()}
+function closeModal(){$('#veil').classList.remove('show');modalSubmit=null}
+const badge=s=>{const k={Pending:'warn',Approved:'ok',Revoked:'bad',Expired:'bad',Active:'ok',Unpaid:'warn',Paid:'ok',Waived:'info',Open:'warn',Resolved:'ok',Completed:'ok',Refunded:'info',Suspended:'bad'}[s]||'';return `<span class="tag ${k}">${esc(s)}</span>`};
+const table=(cols,rows,empty)=>rows.length?`<div class="tbl"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="empty">${empty}</div>`;
+
+/* ---------- landing live data ---------- */
+function stats(){
+  const free=S.spaces.filter(s=>!s.occ).length;
+  const active=S.permits.filter(permitOk).length;
+  const unpaid=S.fines.filter(f=>f.status==='Unpaid').length;
+  return {total:S.spaces.length,free,active,unpaid};
+}
+function renderLanding(){
+  const st=pubMode()?pubStats():stats();
+  const by=pubMode()?pubBy():['Pending','Approved','Revoked','Expired'].map(k=>[k,S.permits.filter(p=>permitView(p)===k).length]);
+  const mx=Math.max(1,...by.map(b=>b[1]));
+  $('#heroDash').innerHTML=`
+    <div class="dash-top"><div class="logo" style="font-size:14px">CAMPUSPARK<i></i></div><div class="tabs"><span>Bays</span><span>Permits</span><span>Gate</span><span>Fines</span><span>Users</span></div><span class="dot-user"></span></div>
+    <h4>Dashboard</h4>
+    <div class="stats">
+      <div class="stat"><small>Total bays</small><b>${st.total}</b></div>
+      <div class="stat hot"><small>Available now</small><b>${st.free}</b><div class="bar-row"><i style="width:${st.total?st.free/st.total*100:0}%"></i></div></div>
+      <div class="stat"><small>Active permits</small><b>${st.active}</b></div>
+      <div class="stat"><small>Unpaid fines</small><b>${st.unpaid}</b></div>
+    </div>
+    <div class="dash-grid">
+      <div class="mini"><h5>Bays</h5><div class="bays">${garages().map(g=>{const a=S.spaces.filter(x=>x.zone===g),f=a.filter(x=>!x.occ).length;return `<div class="bay-chip"><span class="m">Building ${g}</span><span class="tag ${f?'ok':'bad'}">${f}/${a.length} free</span></div>`}).join('')}</div></div>
+      <div class="mini"><h5>Permits by status</h5><div class="chart">${by.map(([k,n])=>`<div class="col"><em>${n}</em><i style="height:${n/mx*100*0.62+4}%"></i><span>${k}</span></div>`).join('')}</div></div>
+    </div>`;
+  const names=['Garage H · 20 bays','Garage B · 20 bays','Garage G · 20 bays','Gate checks','Receipts','Permit lifecycle','Violations','Refunds'];
+  const one=names.map(n=>`<span><i></i>${n}</span>`).join('');
+  $('#track').innerHTML=one+one;
+  $('#liveList').innerHTML=S.permits.slice(-4).reverse().map(p=>`<div class="row-demo"><div><b>${p.id}</b> <span class="mono">${esc(plateOf(p.vehicleId))}</span></div>${badge(permitView(p))}</div>`).join('')+
+    S.fines.slice(-2).reverse().map(f=>`<div class="row-demo"><div><b>${f.id}</b> <span class="mono">${money(f.amount)}</span></div>${badge(f.status)}</div>`).join('');
+  if(pubMode())$('#liveList').innerHTML=SAMPLE;
+  $('#liveBays').innerHTML=garages().map(g=>{const a=S.spaces.filter(x=>x.zone===g),f=a.filter(x=>!x.occ).length,t=k=>a.filter(x=>x.type===k).length;return `<div class="row-demo"><div><b>Building ${g}</b> <span class="mono">${t('Regular')} Regular · ${t('Reserved')} Reserved · ${t('Visitor')} Visitor</span></div><span class="tag ${f?'ok':'bad'}">${f}/${a.length} free</span></div>`}).join('');
+  const cnt=t=>S.spaces.filter(s=>s.type===t&&!s.occ).length+'/'+S.spaces.filter(s=>s.type===t).length;
+  $('#zoneCards').innerHTML=[
+    ['Regular','Students','Buildings H · B · G',['Needs an approved permit','Reserve a bay in the app or get one at the gate','Up to 3 vehicles per student','Release when you leave']],
+    ['Reserved','Staff','Buildings H · B · G',['Staff-only reserved bays','Needs an approved permit','Reserve a bay in the app or get one at the gate','Up to 3 vehicles per member'],1],
+    ['Visitor','Guests','Buildings H · B · G',['Pass issued by an administrator','Valid until a set date','Checked at the gate','Revoked or expired passes denied']]
+  ].map(z=>`<div class="zone ${z[4]?'best':''}"><div><div class="big">${z[0]} <small>${z[2]}</small></div><div class="who">${z[1]} · ${cnt(z[0])} bays free</div></div><a class="btn ${z[4]?'pri':''}" href="#portal">View bays</a><ul class="checks">${z[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+  $('#liveSteps').innerHTML=['Student registers a vehicle and requests a permit','Administrator approves the permit','Officer checks the gate, a bay is assigned','Officer records a violation, student pays with a receipt'].map((t,i)=>`<div class="row-demo"><span>${t}</span><span class="tag acc">${['Student','Admin','Officer','Both'][i]}</span></div>`).join('');
+}
+
+/* ---------- portal ---------- */
+const NAV={
+  student:[['bays','Bays'],['vehicles','My vehicles'],['permits','Permits & passes'],['fines','My fines']],
+  staff:[['bays','Bays'],['vehicles','My vehicles'],['permits','Permits & passes'],['fines','My fines']],
+  officer:[['bays','Bays'],['permits','Permits & passes'],['gate','Gate'],['violations','Violations']],
+  admin:[['bays','Bays'],['permits','Permits & passes'],['finadmin','Fines & payments'],['users','Users']]
+};
+Object.values(NAV).forEach(a=>a.push(['account','Account']));
+function renderPortal(){
+  const root=$('#portalRoot');
+  if(!me){
+    root.innerHTML=authView();
+    const pre=window.__prefill;if(pre){const e=$('#lemail');e.value=pre;const u=S.users.find(x=>x.email===pre);$('#lpw').value=u?u.pw:'';window.__prefill=null}
+    return;
+  }
+  const tabs=NAV[me.role];if(!tabs.some(t=>t[0]===page))page=tabs[0][0];
+  root.innerHTML=`<div class="glass shell">
+    <div class="shell-top"><div class="ptabs" role="tablist">${tabs.map(t=>`<button class="${t[0]===page?'on':''}" data-act="tab" data-p="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <div class="who"><div class="meta"><b>${esc(me.name)}</b><small>${ROLE_NAME[me.role]} · ${esc(me.extId)}</small></div><span class="dot-user"></span><button class="btn sm" data-act="logout">Log out</button></div></div>
+    <div class="pg" id="pg">${PAGES[page]()}</div></div>`;
+}
+const head=(t,s,extra='')=>`<div class="pg-head"><div><h3>${t}</h3><p>${s}</p></div>${extra}</div>`;
+const PAGES={
+  bays(){
+    const list=(isMember(me)?S.spaces.filter(s=>!s.occ):S.spaces).filter(s=>garage==='all'||s.zone===garage);
+    return head('Parking bays',isMember(me)?'Reserve a free bay for a vehicle with an approved permit.':'All bays and who is using them.')+(isMember(me)?MYBOOK():'')+garageChips()+
+      (list.length?`<div class="bay-grid">${list.map(s=>`<div class="bayc ${s.occ?'busy':'free'}"><div class="zt"><span>Building ${s.zone}</span><span>${s.type}</span></div><div class="id">${s.id}</div><div>${s.occ?'<span class="tag bad">Occupied</span>':'<span class="tag ok">Available</span>'}</div>${s.occ?`<div class="note mono">${esc(spaceHolder(s))}</div>`:''}${isMember(me)&&!s.occ&&s.type===myBayType(me)?`<button class="btn sm pri" data-act="reserve" data-sp="${s.id}">Reserve this bay</button>`:''}</div>`).join('')}</div>`:'<div class="empty">No bays are available right now.</div>')+(me.role==='admin'?ADDBAY:'');
+  },
+  vehicles(){
+    const full=me.vehicles.length>=3;
+    return head('My vehicles',`${me.vehicles.length} of 3 registered. One permit per vehicle.`)+
+    `<div class="cols">
+      <div class="panel"><h4>Registered</h4>${table(['ID','Plate','Vehicle','Permit',''],me.vehicles.map(v=>{const p=S.permits.filter(x=>x.vehicleId===v.id).slice(-1)[0];const busy=hasActiveOrPending(v.id);return `<tr><td class="mono">${v.id}</td><td class="mono">${esc(v.plate)}</td><td>${esc(v.make)} ${esc(v.model)}</td><td>${p?badge(permitView(p)):'<span class="note">None</span>'}</td><td class="act"><button class="btn sm pri" data-act="reqpermit" data-v="${v.id}" ${busy?'disabled':''}>Request permit</button></td></tr>`}),'No vehicles yet. Add your first one.')}</div>
+      <div class="panel"><h4>Add a vehicle</h4><form data-form="addveh" class="stackf">
+        <label class="f">Plate number<input class="in" id="vplate" placeholder="ABC1234" ${full?'disabled':''} required></label>
+        <div class="formrow"><label class="f">Make<input class="in" id="vmake" placeholder="Toyota" ${full?'disabled':''} required></label><label class="f">Model<input class="in" id="vmodel" placeholder="Corolla" ${full?'disabled':''} required></label></div>
+        <button class="btn pri" style="justify-self:start" ${full?'disabled':''}>Register vehicle</button>${full?'<p class="note">You have reached the 3 vehicle limit.</p>':''}
+      </form></div></div>`;
+  },
+  permits(){
+    const adm=me.role==='admin';
+    const rows=S.permits.map(p=>{const v=permitView(p);const o=owner(p.vehicleId);
+      return `<tr><td class="mono">${p.id}</td><td class="mono">${esc(plateOf(p.vehicleId))}</td><td>${esc(o?o.name:'—')}</td><td class="mono">${p.issued} → ${p.expires}</td><td>${badge(v)}${p.reason?`<div class="note">${esc(p.reason)}</div>`:''}</td><td class="mono">${p.spaceId||'—'}</td>${adm?`<td class="act">${p.status==='Pending'?`<button class="btn sm pri" data-act="approve" data-id="${p.id}">Approve</button>`:''}${p.status!=='Revoked'&&v!=='Expired'?`<button class="btn sm bad" data-act="revoke" data-id="${p.id}">Revoke</button>`:''}</td>`:''}</tr>`});
+    const prow=S.passes.map(a=>`<tr><td class="mono">${a.id}</td><td>${esc(a.name)}</td><td class="mono">${esc(a.plate)}</td><td class="mono">${a.until}</td><td>${badge(passView(a))}</td><td class="mono">${a.spaceId||'—'}</td></tr>`);
+    return head('Permits & visitor passes','Every permit and pass in the system.')+
+      `<div class="panel"><h4>Permits</h4>${table(['ID','Plate','Owner','Valid','Status','Bay',...(adm?['Actions']:[])],rows,'No permits yet.')}</div>
+      <div class="cols" style="grid-template-columns:${adm?'1.5fr 1fr':'1fr'}"><div class="panel"><h4>Visitor passes</h4>${table(['ID','Visitor','Plate','Until','Status','Bay'],prow,'No visitor passes issued yet.')}</div>
+      ${adm?`<div class="panel"><h4>Issue a visitor pass</h4><form data-form="pass" class="stackf"><label class="f">Visitor name<input class="in" id="pname" placeholder="Mona Adel" required></label><label class="f">Vehicle plate<input class="in" id="pplate" placeholder="XYZ9988" required></label><label class="f">Valid until<input class="in" id="puntil" type="date" min="${today()}" required></label><button class="btn pri" style="justify-self:start">Issue pass</button></form></div>`:''}</div>`;
+  },
+  gate(){
+    return head('Gate check','Verify a permit or visitor pass and assign a bay.')+
+    `<div class="cols">
+      <div class="panel"><h4>Permit check</h4><form data-form="gatep" class="stackf"><label class="f">Permit ID<input class="in" id="gpid" list="plist" placeholder="PRM-2" required></label><datalist id="plist">${S.permits.map(p=>`<option value="${p.id}">${esc(plateOf(p.vehicleId))}</option>`).join('')}</datalist><button class="btn pri" style="justify-self:start">Check permit</button></form></div>
+      <div class="panel"><h4>Visitor check</h4><form data-form="gatev" class="stackf"><label class="f">Visitor pass ID<input class="in" id="gvid" list="vlist" placeholder="VP-1" required></label><datalist id="vlist">${S.passes.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</datalist><button class="btn pri" style="justify-self:start">Check pass</button></form></div>
+    </div>
+    ${gateRes?`<div class="result ${gateRes.ok?'ok':'no'}"><b>${gateRes.ok?'Granted':'Denied'}</b>${esc(gateRes.msg)}</div>`:''}
+    <div class="panel"><h4>Release a bay</h4>${table(['Holder','Plate / visitor','Bay',''],[...S.permits.filter(p=>p.spaceId).map(p=>[p.id,plateOf(p.vehicleId),p.spaceId]),...S.passes.filter(a=>a.spaceId).map(a=>[a.id,a.name+' · '+a.plate,a.spaceId])].map(r=>`<tr><td class="mono">${r[0]}</td><td>${esc(r[1])}</td><td class="mono">${r[2]}</td><td class="act"><button class="btn sm" data-act="release" data-id="${r[0]}">Release bay</button></td></tr>`),'No bays are currently assigned.')}</div>`;
+  },
+  violations(){
+    const vs=S.users.flatMap(u=>u.vehicles.map(v=>({...v,owner:u.name})));
+    return head('Violations','Record a violation. A fine is created automatically.')+
+    `<div class="cols" style="grid-template-columns:1fr 1.4fr">
+      <div class="panel"><h4>Record a violation</h4><form data-form="viol" class="stackf">
+        <label class="f">Vehicle<select class="in" id="xveh" required>${vs.map(v=>`<option value="${v.id}">${v.plate} · ${esc(v.owner)}</option>`).join('')}</select></label>
+        <label class="f">Reason<textarea class="in" id="xreason" rows="3" placeholder="Parked in a reserved bay" required></textarea></label>
+        <label class="f">Fine amount<input class="in" id="xamt" type="number" min="1" step="0.01" placeholder="150" required></label>
+        <button class="btn pri" style="justify-self:start">Record violation</button></form></div>
+      <div class="panel"><h4>Recorded</h4>${table(['ID','Plate','Date','Reason','Status'],S.violations.slice().reverse().map(v=>`<tr><td class="mono">${v.id}</td><td class="mono">${esc(plateOf(v.vehicleId))}</td><td class="mono">${v.when}</td><td>${esc(v.reason)}</td><td>${badge(v.status)}</td></tr>`),'No violations recorded.')}</div></div>`;
+  },
+  fines(){
+    const mine=S.fines.filter(f=>me.vehicles.some(v=>v.id===f.vehicleId));
+    const pays=S.payments.filter(p=>mine.some(f=>f.id===p.fineId));
+    return head('My fines','Pay with card, cash or wallet and get a receipt.')+
+    `<div class="panel"><h4>Fines</h4>${table(['ID','Plate','Issued','Amount','Status',''],mine.slice().reverse().map(f=>`<tr><td class="mono">${f.id}</td><td class="mono">${esc(plateOf(f.vehicleId))}</td><td class="mono">${f.issued}</td><td class="mono">${money(f.amount)}</td><td>${badge(f.status)}</td><td class="act">${f.status==='Unpaid'?`<button class="btn sm pri" data-act="payfine" data-id="${f.id}">Pay fine</button>`:''}</td></tr>`),'You have no fines.')}</div>
+    <div class="panel"><h4>Payment history</h4>${table(['ID','Fine','Date','Method','Amount','Status'],pays.slice().reverse().map(p=>`<tr><td class="mono">${p.id}</td><td class="mono">${p.fineId}</td><td class="mono">${p.date}</td><td>${p.method}</td><td class="mono">${money(p.amount)}</td><td>${badge(p.status)}</td></tr>`),'No payments yet.')}</div>`;
+  },
+  finadmin(){
+    return head('Fines & payments','Waive unpaid fines or refund completed payments.')+
+    `<div class="panel"><h4>All fines</h4>${table(['ID','Plate','Issued','Amount','Status',''],S.fines.slice().reverse().map(f=>`<tr><td class="mono">${f.id}</td><td class="mono">${esc(plateOf(f.vehicleId))}</td><td class="mono">${f.issued}</td><td class="mono">${money(f.amount)}</td><td>${badge(f.status)}${f.waive?`<div class="note">${esc(f.waive)}</div>`:''}</td><td class="act">${f.status==='Unpaid'?`<button class="btn sm" data-act="waive" data-id="${f.id}">Waive</button>`:''}</td></tr>`),'No fines yet.')}</div>
+    <div class="panel"><h4>Payments</h4>${table(['ID','Fine','Date','Method','Amount','Status',''],S.payments.slice().reverse().map(p=>`<tr><td class="mono">${p.id}</td><td class="mono">${p.fineId}</td><td class="mono">${p.date}</td><td>${p.method}</td><td class="mono">${money(p.amount)}</td><td>${badge(p.status)}</td><td class="act">${p.status!=='Refunded'?`<button class="btn sm" data-act="refund" data-id="${p.id}">Refund</button>`:''}</td></tr>`),'No payments yet.')}</div>`;
+  },
+  account(){
+    return head('Account','Your profile and password.')+`<div class="cols"><div class="panel"><h4>Profile</h4><form data-form="acct" class="stackf"><label class="f">Full name<input class="in" id="aname" value="${esc(me.name)}" required></label><label class="f">Department<input class="in" id="adept" value="${esc(me.dept||'')}"></label><div class="note">${esc(me.email)} · ${ROLE_NAME[me.role]}${me.extId?' · '+esc(me.extId):''}</div><button class="btn pri" style="justify-self:start">Save</button></form></div>${sb?`<div class="panel"><h4>Change password</h4><form data-form="pw" class="stackf"><label class="f">New password<input class="in" id="npw" type="password" minlength="8" required></label><button class="btn pri" style="justify-self:start">Update password</button></form></div>`:''}</div>`;
+  },
+  users(){
+    return head('Users','Suspend or reactivate accounts. You cannot change your own.')+
+    `<div class="panel">${table(['ID','Name','Email','Role','Status',''],S.users.map(u=>`<tr><td class="mono">${u.id}</td><td>${esc(u.name)}</td><td class="mono">${esc(u.email)}</td><td>${u.id===me.id?ROLE_NAME[u.role]:`<select class="in" style="padding:6px 8px;width:auto" data-role="${u.id}">${Object.entries(ROLE_NAME).map(([k,n])=>`<option value="${k}" ${k===u.role?'selected':''}>${n}</option>`).join('')}</select>`}</td><td>${badge(u.active?'Active':'Suspended')}</td><td class="act"><button class="btn sm ${u.active?'bad':''}" data-act="toggle" data-id="${u.id}" ${u.id===me.id?'disabled':''}>${u.active?'Suspend':'Reactivate'}</button></td></tr>`),'')}</div>`;
+  }
+};
+
+/* ---------- events ---------- */
+const rerender=()=>{
+  if(me){const fresh=S.users.find(u=>u.id===me.id);me=fresh&&fresh.active?fresh:null}
+  renderLanding();renderPortal();
+};
+function act(r,after){toast(r);if(r.ok||after){gateRes=null;rerender()}}
+document.addEventListener('click',e=>{
+  if(e.target.id==='veil'){closeModal();return}
+  const go=e.target.closest('[data-go]');
+  if(go){const id=go.dataset.go;if(location.hash==='#portal'||document.body.classList.contains('in-portal')){location.hash='#home'}
+    setTimeout(()=>{const el=id==='home'?document.body:document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},30);if(id!=='home')e.preventDefault()}
+  const demo=e.target.closest('[data-demo]');if(demo&&!sb){window.__prefill=demo.dataset.demo;if(me){me=null}}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const d=b.dataset;
+  switch(d.act){
+    case 'mode':authMode=d.m;renderPortal();break;
+    case 'fill':{$('#lemail').value=d.email;const u=S.users.find(x=>x.email===d.email);$('#lpw').value=u?u.pw:'';$('#lpw').focus();break}
+    case 'tab':page=d.p;gateRes=null;if(sb)refresh().then(renderPortal);else renderPortal();break;
+    case 'logout':doLogout();break;
+    case 'reqpermit':act(A.requestPermit(me,d.v));break;
+    case 'approve':act(A.approve(d.id));break;
+    case 'release':act(A.release(d.id));break;
+    case 'toggle':act(A.toggle(me,d.id));break;
+    case 'refund':act(A.refund(d.id));break;
+    case 'revoke':openModal(`<h4>Revoke ${d.id}</h4><form data-form="m" class="stackf"><label class="f">Reason<textarea class="in" id="mreason" rows="3" required placeholder="Why is this permit being revoked?"></textarea></label><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Revoke permit</button></div></form>`,()=>{const r=A.revoke(d.id,$('#mreason').value);act(r);if(r.ok)closeModal()});break;
+    case 'waive':openModal(`<h4>Waive ${d.id}</h4><form data-form="m" class="stackf"><label class="f">Reason<textarea class="in" id="mreason" rows="3" required placeholder="Why is this fine being waived?"></textarea></label><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Waive fine</button></div></form>`,()=>{const r=A.waive(d.id,$('#mreason').value);act(r);if(r.ok)closeModal()});break;
+    case 'payfine':openModal(`<h4>Pay ${d.id}</h4><form data-form="m" class="stackf"><div class="methods">${['Card','Cash','Wallet'].map((m,i)=>`<label><input type="radio" name="pm" value="${m}" ${i?'':'checked'}><span>${m}</span></label>`).join('')}</div><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">Pay now</button></div></form>`,()=>{const m=document.querySelector('input[name=pm]:checked').value;const r=A.pay(me,d.id,m);if(!r.ok){toast(r);return}closeModal();rerender();openModal(`<h4>Payment completed</h4><div class="receipt">${esc(r.receipt)}</div><div class="acts"><button class="btn pri" data-act="close">Done</button></div>`,null)});break;
+    case 'garage':garage=d.g;renderPortal();break;
+    case 'reserve':openReserve(d.sp);break;
+    case 'unbook':act(A.releaseOwn(me,d.id));break;
+    case 'close':closeModal();break;
+  }
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
+  const k=f.dataset.form;
+  if(k==='m'){modalSubmit&&modalSubmit();return}
+  if(k==='login')return doLogin();
+  if(k==='signup')return doSignup();
+  if(k==='forgot')return doForgot();
+  if(k==='acct')return doAccount();
+  if(k==='pw')return doPw();
+  if(k==='addbay')return act(A.addSpace($('#bzone').value,$('#btype').value));
+  if(k==='addveh')return act(A.addVehicle(me,$('#vplate').value,$('#vmake').value,$('#vmodel').value));
+  if(k==='pass')return act(A.issuePass($('#pname').value,$('#pplate').value,$('#puntil').value));
+  if(k==='gatep'){gateRes=A.gatePermit($('#gpid').value);toast(gateRes);rerender();return}
+  if(k==='gatev'){gateRes=A.gateVisitor($('#gvid').value);toast(gateRes);rerender();return}
+  if(k==='viol')return act(A.violation($('#xveh').value,$('#xreason').value,$('#xamt').value));
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('#resetLink').addEventListener('click',()=>{if(sb)return;S=seed();save();me=null;rerender();toast(ok('Demo data was reset.'))});
+
+/* ---------- routing ---------- */
+function route(){
+  const inP=location.hash==='#portal';
+  document.body.classList.toggle('in-portal',inP);
+  document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',!inP&&a.dataset.go==='home'));
+  $('#navcta').textContent=inP?'← Back to site':'Open portal →';
+  $('#navcta').setAttribute('href',inP?'#home':'#portal');
+  if(inP){renderPortal();window.scrollTo(0,0)}
+}
+window.addEventListener('hashchange',route);
+renderLanding();route();
+</script>
+</body>
+</html>
