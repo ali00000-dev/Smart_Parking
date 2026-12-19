@@ -20,6 +20,7 @@ private:
 public:
     static string today();
     static string nextYear();
+    static bool isValidDate(const string& date);
 };
 
 #endif

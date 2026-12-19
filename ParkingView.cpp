@@ -97,7 +97,11 @@ void ParkingView::showVisitorPasses(const vector<VisitorPass>& passes) const {
         cout << " | Visitor: " << passes[i].getVisitorName();
         cout << " | Plate: " << passes[i].getVehiclePlate();
         cout << " | Valid Until: " << passes[i].getValidUntil();
-        cout << " | Status: " << passStatusText(passes[i].getStatus()) << endl;
+        cout << " | Status: " << passStatusText(passes[i].getStatus());
+        if (passes[i].getSpaceId() != "") {
+            cout << " | Space: " << passes[i].getSpaceId();
+        }
+        cout << endl;
     }
 }
 
@@ -184,4 +188,3 @@ int ParkingView::askChoice() const {
     }
     return choice;
 }
-

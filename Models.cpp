@@ -319,10 +319,13 @@ VisitorPass::VisitorPass(const string& id, const string& name, const string& pla
     vehiclePlate = plate;
     validUntil = expiry;
     status = PASS_ACTIVE;
+    spaceId = "";
 }
 
 bool VisitorPass::issue() {
-    if (passId == "" || visitorName == "" || vehiclePlate == "") {
+    if (passId == "" || visitorName == "" || vehiclePlate == "" ||
+        !DateUtil::isValidDate(validUntil) || validUntil < DateUtil::today()) {
+        status = PASS_REVOKED;
         return false;
     }
     status = PASS_ACTIVE;
@@ -341,6 +344,20 @@ string VisitorPass::getVehiclePlate() const { return vehiclePlate; }
 string VisitorPass::getValidUntil() const { return validUntil; }
 PassStatus VisitorPass::getStatus() const { return status; }
 void VisitorPass::setStatus(PassStatus newStatus) { status = newStatus; }
+
+void VisitorPass::assignSpace(const string& id) {
+    if (id != "") {
+        spaceId = id;
+    }
+}
+
+string VisitorPass::releaseSpace() {
+    string released = spaceId;
+    spaceId = "";
+    return released;
+}
+
+string VisitorPass::getSpaceId() const { return spaceId; }
 
 int Violation::nextId = 1;
 

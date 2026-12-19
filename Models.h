@@ -221,6 +221,7 @@ private:
     string vehiclePlate;
     string validUntil;
     PassStatus status;
+    string spaceId;
 
 public:
     VisitorPass(const string& id, const string& name, const string& plate,
@@ -234,6 +235,9 @@ public:
     string getValidUntil() const;
     PassStatus getStatus() const;
     void setStatus(PassStatus newStatus);
+    void assignSpace(const string& id);
+    string releaseSpace();
+    string getSpaceId() const;
 };
 
 class Violation {

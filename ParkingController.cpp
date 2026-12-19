@@ -88,6 +88,10 @@ void ParkingController::handleRegisterVehicle() {
         return;
     }
     string plate = view.askWord("Enter plate number (no spaces): ");
+    if (plate == "" || userService.plateExists(plate)) {
+        view.showMessage("Plate number is empty or already registered.");
+        return;
+    }
     string make = view.askWord("Enter make: ");
     string model = view.askWord("Enter model: ");
     string id = "VEH-" + to_string(nextVehicleId);
@@ -167,14 +171,7 @@ void ParkingController::handleGateEntry() {
             return;
         }
         ParkingPermit& permit = permitService.getPermits()[idx];
-        bool isStaffOwner = false;
-        const vector<User*>& users = userService.getAllUsers();
-        for (int i = 0; i < (int)users.size(); i++) {
-            Staff* staff = dynamic_cast<Staff*>(users[i]);
-            if (staff != NULL && staff->hasVehicle(permit.getVehicleId())) {
-                isStaffOwner = true;
-            }
-        }
+        bool isStaffOwner = userService.isStaffVehicle(permit.getVehicleId());
         if (!officer->verifyPermit(permit)) {
             view.showMessage("Access denied: permit not approved or expired.");
             return;
@@ -196,7 +193,7 @@ void ParkingController::handleGateEntry() {
             view.showMessage("Access denied: visitor pass not found.");
             return;
         }
-        const VisitorPass& pass = permitService.getVisitorPasses()[idx];
+        VisitorPass& pass = permitService.getVisitorPasses()[idx];
         string spaceId = gateService.verifyAndAssignForVisitor(*officer, pass);
         if (spaceId == "") {
             view.showMessage("Access denied: invalid pass or no visitor space available.");
@@ -210,18 +207,30 @@ void ParkingController::handleGateEntry() {
 }
 
 void ParkingController::handleReleaseSpace() {
-    string permitId = view.askWord("Enter permit ID to release its space: ");
-    int idx = permitService.findPermitIndex(permitId);
-    if (idx < 0) {
-        view.showMessage("Permit not found.");
+    string id = view.askWord("Enter permit ID or visitor pass ID to release its space: ");
+    int permitIdx = permitService.findPermitIndex(id);
+    if (permitIdx >= 0) {
+        ParkingPermit& permit = permitService.getPermits()[permitIdx];
+        if (permit.getSpaceId() == "") {
+            view.showMessage("This permit has no assigned space.");
+            return;
+        }
+        string spaceId = gateService.releasePermitSpace(permit);
+        view.showMessage("Space " + spaceId + " is now available.");
+        saveData();
         return;
     }
-    ParkingPermit& permit = permitService.getPermits()[idx];
-    if (permit.getSpaceId() == "") {
-        view.showMessage("This permit has no assigned space.");
+    int passIdx = permitService.findPassIndex(id);
+    if (passIdx < 0) {
+        view.showMessage("Permit or visitor pass not found.");
         return;
     }
-    string spaceId = gateService.releasePermitSpace(permit);
+    VisitorPass& pass = permitService.getVisitorPasses()[passIdx];
+    if (pass.getSpaceId() == "") {
+        view.showMessage("This visitor pass has no assigned space.");
+        return;
+    }
+    string spaceId = gateService.releaseVisitorSpace(pass);
     view.showMessage("Space " + spaceId + " is now available.");
     saveData();
 }
@@ -288,7 +297,7 @@ void ParkingController::handleVisitorPass() {
         saveData();
         view.showMessage("Visitor pass issued with ID " + passId);
     } else {
-        view.showMessage("Failed to issue visitor pass.");
+        view.showMessage("Failed to issue visitor pass. Use a valid future date as YYYY-MM-DD.");
     }
 }
 

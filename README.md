@@ -17,5 +17,5 @@
 
 ## Build & Run
 ```bash
-g++ -std=c++11 -Wall -Wextra -pedantic DateUtil.cpp Models.cpp Services.cpp ParkingView.cpp ParkingController.cpp main.cpp -o SmartCampusParking
+g++ -std=c++11 -Wall -Wextra -pedantic DateUtil.cpp Models.cpp Services.cpp DataStorage.cpp ParkingView.cpp ParkingController.cpp main.cpp -o SmartCampusParking
 ./SmartCampusParking
