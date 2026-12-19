@@ -321,7 +321,7 @@ bool DataStorage::saveVisitorPasses(const PermitService& permitService) const
         return false;
     }
 
-    file << "passId,visitorName,vehiclePlate,validUntil,status\n";
+    file << "passId,visitorName,vehiclePlate,validUntil,status,spaceId\n";
     const vector<VisitorPass>& passes = permitService.getVisitorPasses();
 
     for (int i = 0; i < (int)passes.size(); i++)
@@ -330,7 +330,8 @@ bool DataStorage::saveVisitorPasses(const PermitService& permitService) const
              << escapeCsv(passes[i].getVisitorName()) << ","
              << escapeCsv(passes[i].getVehiclePlate()) << ","
              << escapeCsv(passes[i].getValidUntil()) << ","
-             << escapeCsv(passStatusToString(passes[i].getStatus())) << "\n";
+             << escapeCsv(passStatusToString(passes[i].getStatus())) << ","
+             << escapeCsv(passes[i].getSpaceId()) << "\n";
     }
 
     return file.good();
@@ -606,6 +607,10 @@ void DataStorage::loadVisitorPasses(PermitService& permitService)
 
         VisitorPass pass(fields[0], fields[1], fields[2], fields[3]);
         pass.setStatus(stringToPassStatus(fields[4]));
+        if (fields.size() >= 6)
+        {
+            pass.assignSpace(fields[5]);
+        }
         permitService.addVisitorPass(pass);
 
         int num = extractIdNumber(fields[0]);

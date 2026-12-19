@@ -20,6 +20,7 @@ public:
     bool plateExists(const string& plate) const;
     bool isStaffVehicle(const string& vehicleId) const;
     const vector<User*>& getAllUsers() const;
+    void clear();
 };
 
 class PermitService {
@@ -42,6 +43,10 @@ public:
     const vector<ParkingPermit>& getPermits() const;
     const vector<VisitorPass>& getVisitorPasses() const;
     vector<VisitorPass>& getVisitorPasses();
+    void addPermit(const ParkingPermit& permit);
+    void addVisitorPass(const VisitorPass& pass);
+    void setNextPassId(int value);
+    void clearAll();
 };
 
 class GateService {
@@ -56,6 +61,7 @@ public:
     string releaseVisitorSpace(VisitorPass& pass);
     string releasePermitSpace(ParkingPermit& permit);
     const vector<ParkingSpace>& getSpaces() const;
+    void replaceSpaces(const vector<ParkingSpace>& newSpaces);
 };
 
 class EnforcementService {
@@ -78,6 +84,12 @@ public:
     bool refundPayment(const string& paymentId);
     const vector<Fine>& getAllFines() const;
     const vector<Payment>& getAllPayments() const;
+    const vector<Violation>& getAllViolations() const;
+    void addViolation(const Violation& violation);
+    void addFine(const Fine& fine);
+    void addPayment(const Payment& payment);
+    void setNextPaymentId(int value);
+    void clearAll();
 };
 
 #endif
