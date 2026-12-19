@@ -1,84 +1,69 @@
-"""Helper that builds the real C++ system and drives it through stdin/stdout.
+"""AT-10 (FR-09): Multi-Vehicle Profile & Digital Permit Activation.
 
-The acceptance tests never re-implement any logic: every assertion is made
-on what the compiled SmartCampusParking program actually prints/stores.
+Runs against the real C++ system. Covered from the SRS criteria:
+  1. Max 3 vehicles per Campus Member (4th is rejected).
+  3. A permit is requested (Pending), approved by the Admin (Approved),
+     and the state survives a restart (saved to CSV).
 """
 
-import atexit
-import os
-import shutil
-import subprocess
-import tempfile
+import unittest
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SOURCES = [
-    "DateUtil.cpp", "Models.cpp", "Services.cpp", "DataStorage.cpp",
-    "ParkingView.cpp", "ParkingController.cpp", "main.cpp",
-]
-ACCOUNTS = {
-    "admin": ("admin@campus.edu", "admin123"),
-    "student": ("student@campus.edu", "student123"),
-    "staff": ("staff@campus.edu", "staff123"),
-    "officer": ("officer@campus.edu", "officer123"),
-}
-
-_build_dir = None
-_binary = None
+from system_runner import ParkingSystem
 
 
-def build_system():
-    """Compile the project once per test run (same flags as the README)."""
-    global _build_dir, _binary
-    if _binary is not None:
-        return _binary
-    override = os.environ.get("SMART_PARKING_BIN")
-    if override:
-        _binary = os.path.abspath(override)
-        return _binary
-    _build_dir = tempfile.mkdtemp(prefix="parking_build_")
-    atexit.register(cleanup_build)
-    _binary = os.path.join(_build_dir, "SmartCampusParking")
-    cmd = ["g++", "-std=c++11", "-Wall", "-Wextra", "-pedantic"]
-    cmd += [os.path.join(ROOT, s) for s in SOURCES] + ["-o", _binary]
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode != 0:
-        raise RuntimeError("Build failed:\n" + result.stderr)
-    return _binary
+class TestAT10VehicleLimitAndPermitActivation(unittest.TestCase):
+    def setUp(self):
+        self.system = ParkingSystem()
 
-
-def cleanup_build():
-    if _build_dir:
-        shutil.rmtree(_build_dir, ignore_errors=True)
-
-
-class ParkingSystem:
-    """One isolated installation (its own CSV files) of the real program."""
-
-    def __init__(self):
-        self.binary = build_system()
-        self.workdir = tempfile.mkdtemp(prefix="parking_data_")
-
-    def close(self):
-        shutil.rmtree(self.workdir, ignore_errors=True)
+    def tearDown(self):
+        self.system.close()
 
     @staticmethod
-    def as_role(role, *lines):
-        """Lines typed by one user: login, the given inputs, then logout (0)."""
-        email, password = ACCOUNTS[role]
-        return [email, password] + list(lines) + ["0"]
+    def register(plate, make, model):
+        return ["2", plate, make, model]
 
-    def run(self, *sessions):
-        """Run the program once; each session is a list from as_role()."""
-        lines = [line for session in sessions for line in session] + ["exit"]
-        result = subprocess.run(
-            [self.binary], input="\n".join(lines) + "\n", cwd=self.workdir,
-            capture_output=True, text=True, timeout=20,
+    def test_at10_max_three_vehicles_then_permit_activation(self):
+        student = ParkingSystem.as_role(
+            "student",
+            *self.register("AAA1111", "Toyota", "Corolla"),
+            *self.register("BBB2222", "Hyundai", "Elantra"),
+            *self.register("XYZ9876", "Honda", "Civic"),
+            "2",                      # 4th registration attempt
+            "3", "VEH-3",             # request permit for the 3rd vehicle
+            "3", "VEH-3",             # duplicate request must be refused
         )
-        return result.stdout
+        out = self.system.run(student)
 
-    def read_csv(self, name):
-        path = os.path.join(self.workdir, name)
-        if not os.path.exists(path):
-            return []
-        with open(path, newline="") as handle:
-            return [line.rstrip("\n") for line in handle if line.strip()]
+        for vehicle_id in ("VEH-1", "VEH-2", "VEH-3"):
+            self.assertIn("Vehicle registered with ID " + vehicle_id, out)
+        self.assertIn("You can register up to 3 vehicles only.", out)
+        self.assertNotIn("VEH-4", out)
+        self.assertIn("Permit request submitted with ID PRM-1 and Pending status.", out)
+        self.assertIn("This vehicle already has a pending or active permit.", out)
+
+        admin = ParkingSystem.as_role("admin", "4", "approve", "PRM-1", "5")
+        out = self.system.run(admin)
+        self.assertIn("Permit approved successfully.", out)
+        self.assertIn("Permit ID: PRM-1 | Vehicle ID: VEH-3 | Status: Approved", out)
+
+        # State is persisted: a fresh program start still sees the approved permit
+        out = self.system.run(ParkingSystem.as_role("admin", "5"))
+        self.assertIn("Permit ID: PRM-1 | Vehicle ID: VEH-3 | Status: Approved", out)
+        self.assertGreaterEqual(len(self.system.read_csv("parking_vehicles.csv")), 3)
+
+    def test_at10_permit_for_unregistered_vehicle_is_rejected(self):
+        out = self.system.run(ParkingSystem.as_role("student", "3", "VEH-99"))
+        self.assertIn("Vehicle not found. Register it first (option 2).", out)
+        self.assertNotIn("Permit request submitted", out)
+
+    def test_at10_duplicate_plate_is_rejected(self):
+        out = self.system.run(ParkingSystem.as_role(
+            "student",
+            *self.register("AAA1111", "Toyota", "Corolla"),
+            *self.register("AAA1111", "Kia", "Rio"),
+        ))
+        self.assertIn("Plate number is empty or already registered.", out)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
