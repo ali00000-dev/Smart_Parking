@@ -1,6 +1,19 @@
 #include "ParkingController.h"
 
 ParkingController::ParkingController() {
+    currentUser = NULL;
+    nextVehicleId = 1;
+
+    bool loadedExisting = storage.loadAll(userService, permitService,
+                                          gateService, enforcementService,
+                                          nextVehicleId);
+    if (!loadedExisting) {
+        seedDefaultUsers();
+        saveData();
+    }
+}
+
+void ParkingController::seedDefaultUsers() {
     userService.addUser(new Administrator("USR-1", "System Admin", "admin@campus.edu",
                                           "admin123", "ADM-1"));
     userService.addUser(new Student("USR-2", "Sample Student", "student@campus.edu",
@@ -9,8 +22,13 @@ ParkingController::ParkingController() {
                                   "staff123", "EMP-501", "Computer Science"));
     userService.addUser(new SecurityOfficer("USR-4", "Sample Officer", "officer@campus.edu",
                                             "officer123", "OFF-1"));
-    currentUser = NULL;
-    nextVehicleId = 1;
+}
+
+void ParkingController::saveData() {
+    if (!storage.saveAll(userService, permitService,
+                         gateService, enforcementService)) {
+        view.showMessage("Warning: Could not save data to CSV files.");
+    }
 }
 
 bool ParkingController::login() {
@@ -76,6 +94,7 @@ void ParkingController::handleRegisterVehicle() {
     if (member->addVehicle(Vehicle(id, plate, make, model))) {
         nextVehicleId++;
         view.showMessage("Vehicle registered with ID " + id);
+        saveData();
     }
 }
 
@@ -95,6 +114,7 @@ void ParkingController::handleRequestPermit() {
         return;
     }
     view.showMessage("Permit request submitted with ID " + permitId + " and Pending status.");
+    saveData();
 }
 
 void ParkingController::handleManagePermit() {
@@ -107,6 +127,7 @@ void ParkingController::handleManagePermit() {
     if (action == "approve") {
         if (permitService.approvePermit(*admin, permitId)) {
             view.showMessage("Permit approved successfully.");
+            saveData();
         } else {
             view.showMessage("Permit not found or not in Pending status.");
         }
@@ -118,6 +139,7 @@ void ParkingController::handleManagePermit() {
                 gateService.releasePermitSpace(permitService.getPermits()[idx]);
             }
             view.showMessage("Permit revoked successfully.");
+            saveData();
         } else {
             view.showMessage("Could not revoke permit (invalid ID or empty reason).");
         }
@@ -157,10 +179,14 @@ void ParkingController::handleGateEntry() {
             view.showMessage("Access denied: permit not approved or expired.");
             return;
         }
+        bool alreadyAssigned = (permit.getSpaceId() != "");
         string spaceId = gateService.verifyAndAssignForPermit(*officer, permit, isStaffOwner);
         if (spaceId == "") {
             view.showMessage("Access granted, but no matching space is available.");
             return;
+        }
+        if (!alreadyAssigned) {
+            saveData();
         }
         view.showMessage("Access granted. Assigned space: " + spaceId);
     } else if (type == "visitor") {
@@ -177,6 +203,7 @@ void ParkingController::handleGateEntry() {
             return;
         }
         view.showMessage("Visitor access granted. Assigned visitor space: " + spaceId);
+        saveData();
     } else {
         view.showMessage("Unknown check type.");
     }
@@ -196,6 +223,7 @@ void ParkingController::handleReleaseSpace() {
     }
     string spaceId = gateService.releasePermitSpace(permit);
     view.showMessage("Space " + spaceId + " is now available.");
+    saveData();
 }
 
 void ParkingController::handleRecordViolation() {
@@ -217,6 +245,7 @@ void ParkingController::handleRecordViolation() {
         return;
     }
     view.showMessage("Violation recorded. Fine created with ID " + fineId);
+    saveData();
 }
 
 void ParkingController::handleFines() {
@@ -239,6 +268,7 @@ void ParkingController::handleFines() {
     bool paid = enforcementService.payMemberFine(*member, fineId, *processor, receipt);
     delete processor;
     if (paid) {
+        saveData();
         view.showMessage(receipt);
     } else {
         view.showMessage("Payment failed or fine not found.");
@@ -255,6 +285,7 @@ void ParkingController::handleVisitorPass() {
     string validUntil = view.askWord("Enter valid until (YYYY-MM-DD): ");
     string passId = permitService.issueVisitorPass(*admin, visitorName, plate, validUntil);
     if (passId != "") {
+        saveData();
         view.showMessage("Visitor pass issued with ID " + passId);
     } else {
         view.showMessage("Failed to issue visitor pass.");
@@ -274,6 +305,7 @@ void ParkingController::handleManageUsers() {
         return;
     }
     if (admin->manageUser(*target, !target->isActive())) {
+        saveData();
         view.showMessage("Updated status for " + target->getName() + " to " +
                          (target->isActive() ? "Active." : "Suspended."));
     } else {
@@ -288,6 +320,7 @@ void ParkingController::handleWaiveOrRefund() {
         string fineId = view.askWord("Enter fine ID to waive: ");
         string reason = view.askLine("Enter waive reason: ");
         if (enforcementService.waiveFine(fineId, reason)) {
+            saveData();
             view.showMessage("Fine waived successfully.");
         } else {
             view.showMessage("Fine not found, already settled, or empty reason.");
@@ -296,6 +329,7 @@ void ParkingController::handleWaiveOrRefund() {
         view.showPayments(enforcementService.getAllPayments());
         string paymentId = view.askWord("Enter payment ID to refund: ");
         if (enforcementService.refundPayment(paymentId)) {
+            saveData();
             view.showMessage("Payment refunded successfully.");
         } else {
             view.showMessage("Payment not found or already refunded.");
@@ -338,5 +372,6 @@ void ParkingController::run() {
                          " logged out successfully.");
         currentUser = NULL;
     }
+    saveData();
     view.showMessage("Thank you for using Smart Campus Parking System.");
 }
