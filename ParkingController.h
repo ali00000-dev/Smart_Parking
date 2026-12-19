@@ -1,6 +1,7 @@
 #ifndef PARKING_CONTROLLER_H
 #define PARKING_CONTROLLER_H
 
+#include "DataStorage.h"
 #include "ParkingView.h"
 #include "Services.h"
 
@@ -11,8 +12,12 @@ private:
     PermitService permitService;
     GateService gateService;
     EnforcementService enforcementService;
+    DataStorage storage;
     User* currentUser;
     int nextVehicleId;
+
+    void seedDefaultUsers();
+    void saveData();
 
     bool login();
     IPaymentProcessor* createProcessor(const string& methodChoice) const;
