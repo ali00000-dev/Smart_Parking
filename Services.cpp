@@ -3,15 +3,20 @@
 UserService::UserService() {}
 
 UserService::~UserService() {
-    for (int i = 0; i < (int)users.size(); i++) {
-        delete users[i];
-    }
+    clear();
 }
 
 void UserService::addUser(User* user) {
     if (user != NULL) {
         users.push_back(user);
     }
+}
+
+void UserService::clear() {
+    for (int i = 0; i < (int)users.size(); i++) {
+        delete users[i];
+    }
+    users.clear();
 }
 
 User* UserService::authenticate(const string& email, const string& password) {
@@ -45,6 +50,23 @@ bool UserService::vehicleExists(const string& vehicleId) const {
 const vector<User*>& UserService::getAllUsers() const { return users; }
 
 PermitService::PermitService() { nextPassId = 1; }
+
+void PermitService::clearAll() {
+    permits.clear();
+    visitorPasses.clear();
+}
+
+void PermitService::addPermit(const ParkingPermit& permit) {
+    permits.push_back(permit);
+}
+
+void PermitService::addVisitorPass(const VisitorPass& pass) {
+    visitorPasses.push_back(pass);
+}
+
+void PermitService::setNextPassId(int value) {
+    nextPassId = (value > 0) ? value : 1;
+}
 
 bool PermitService::hasActiveOrPendingPermit(const string& vehicleId) const {
     for (int i = 0; i < (int)permits.size(); i++) {
@@ -126,6 +148,10 @@ GateService::GateService() {
     spaces.push_back(ParkingSpace("SP-301", "303", "Visitor"));
 }
 
+void GateService::replaceSpaces(const vector<ParkingSpace>& loadedSpaces) {
+    spaces = loadedSpaces;
+}
+
 string GateService::verifyAndAssignForPermit(const SecurityOfficer& officer,
                                              ParkingPermit& permit,
                                              bool isStaffMember) {
@@ -173,6 +199,28 @@ string GateService::releasePermitSpace(ParkingPermit& permit) {
 const vector<ParkingSpace>& GateService::getSpaces() const { return spaces; }
 
 EnforcementService::EnforcementService() { nextPaymentId = 1; }
+
+void EnforcementService::clearAll() {
+    violations.clear();
+    fines.clear();
+    payments.clear();
+}
+
+void EnforcementService::addViolation(const Violation& violation) {
+    violations.push_back(violation);
+}
+
+void EnforcementService::addFine(const Fine& fine) {
+    fines.push_back(fine);
+}
+
+void EnforcementService::addPayment(const Payment& payment) {
+    payments.push_back(payment);
+}
+
+void EnforcementService::setNextPaymentId(int value) {
+    nextPaymentId = (value > 0) ? value : 1;
+}
 
 void EnforcementService::resolveViolation(const string& violationId) {
     for (int i = 0; i < (int)violations.size(); i++) {
@@ -254,6 +302,10 @@ bool EnforcementService::refundPayment(const string& paymentId) {
     }
     return false;
 }
+
+const vector<Violation>& EnforcementService::getAllViolations() const { return violations; }
+const vector<Fine>& EnforcementService::getAllFines() const { return fines; }
+const vector<Payment>& EnforcementService::getAllPayments() const { return payments; }
 
 const vector<Fine>& EnforcementService::getAllFines() const { return fines; }
 const vector<Payment>& EnforcementService::getAllPayments() const { return payments; }
