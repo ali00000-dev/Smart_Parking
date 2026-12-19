@@ -14,6 +14,7 @@ public:
     UserService& operator=(const UserService&) = delete;
 
     void addUser(User* user);
+    void clear();
     User* authenticate(const string& email, const string& password);
     User* findById(const string& userId) const;
     bool vehicleExists(const string& vehicleId) const;
@@ -28,6 +29,10 @@ private:
 
 public:
     PermitService();
+    void clearAll();
+    void addPermit(const ParkingPermit& permit);
+    void addVisitorPass(const VisitorPass& pass);
+    void setNextPassId(int value);
     bool hasActiveOrPendingPermit(const string& vehicleId) const;
     string submitPermit(const CampusMember& member, const string& vehicleId);
     bool approvePermit(const Administrator& admin, const string& permitId);
@@ -47,6 +52,7 @@ private:
 
 public:
     GateService();
+    void replaceSpaces(const vector<ParkingSpace>& loadedSpaces);
     string verifyAndAssignForPermit(const SecurityOfficer& officer, ParkingPermit& permit,
                                     bool isStaffMember);
     string verifyAndAssignForVisitor(const SecurityOfficer& officer, const VisitorPass& pass);
@@ -65,6 +71,11 @@ private:
 
 public:
     EnforcementService();
+    void clearAll();
+    void addViolation(const Violation& violation);
+    void addFine(const Fine& fine);
+    void addPayment(const Payment& payment);
+    void setNextPaymentId(int value);
     string issueViolationWithFine(const SecurityOfficer& officer, const string& vehicleId,
                                   const string& reason, double fineAmount);
     vector<Fine> getUnpaidFinesForMember(const CampusMember& member) const;
@@ -72,6 +83,7 @@ public:
                        const IPaymentProcessor& processor, string& receiptOut);
     bool waiveFine(const string& fineId, const string& reason);
     bool refundPayment(const string& paymentId);
+    const vector<Violation>& getAllViolations() const;
     const vector<Fine>& getAllFines() const;
     const vector<Payment>& getAllPayments() const;
 };
