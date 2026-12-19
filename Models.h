@@ -75,6 +75,8 @@ public:
     string getUserId() const;
     string getName() const;
     string getEmail() const;
+    string getPasswordHash() const;
+    void setPasswordHash(const string& hash);
     bool isLoggedIn() const;
     bool isActive() const;
     void setActive(bool status);
@@ -173,6 +175,7 @@ private:
 
 public:
     static string newId();
+    static void setNextId(int value);
     ParkingPermit(const string& id, const string& linkedVehicleId,
                   const string& issued, const string& expires);
     bool submit() const;
@@ -182,9 +185,13 @@ public:
 
     string getPermitId() const;
     string getVehicleId() const;
+    string getIssueDate() const;
+    string getExpiryDate() const;
     string getSpaceId() const;
     string getRevokeReason() const;
     PermitStatus getStatus() const;
+    void restoreState(PermitStatus newStatus, const string& assignedSpaceId,
+                      const string& reason);
     void assignSpace(const string& id);
     string releaseSpace();
 };
@@ -226,6 +233,7 @@ public:
     string getVehiclePlate() const;
     string getValidUntil() const;
     PassStatus getStatus() const;
+    void setStatus(PassStatus newStatus);
 };
 
 class Violation {
@@ -239,6 +247,7 @@ private:
 
 public:
     static string newId();
+    static void setNextId(int value);
     Violation(const string& id, const string& linkedVehicleId,
               const string& when, const string& violationReason);
     bool record() const;
@@ -246,6 +255,7 @@ public:
     Fine createFine(double amount) const;
     string getViolationId() const;
     string getVehicleId() const;
+    string getDateTime() const;
     string getReason() const;
     ViolationStatus getStatus() const;
 };
@@ -263,15 +273,19 @@ private:
 
 public:
     static string newId();
+    static void setNextId(int value);
     Fine(const string& id, double fineAmount, const string& issued,
          const string& linkedVehicleId = "", const string& linkedViolationId = "");
     bool pay();
     void waive(const string& reason);
     string getFineId() const;
     double getAmount() const;
+    string getIssueDate() const;
     FineStatus getStatus() const;
     string getVehicleId() const;
     string getViolationId() const;
+    string getWaiveReason() const;
+    void restoreState(FineStatus newStatus, const string& reason);
 };
 
 class Payment {
@@ -292,6 +306,8 @@ public:
     string getPaymentId() const;
     string getFineId() const;
     double getAmount() const;
+    string getPaymentDate() const;
+    string getMethod() const;
     PaymentStatus getStatus() const;
 };
 
